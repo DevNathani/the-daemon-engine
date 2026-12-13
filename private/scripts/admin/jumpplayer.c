@@ -8,6 +8,7 @@
 #include <sqlite3.h>
 
 #include "db.h"
+#include "l13_cleanup.h"
 
 static int valid_username(const char *username) {
     if (!username || !*username || strlen(username) > 32)
@@ -181,6 +182,8 @@ int main(int argc, char **argv) {
     }
 
     db_close(db);
+
+    cleanup_player_level13(username);
 
     printf("\n[+] Player progression updated successfully\n");
     printf("[+] Player       : %s\n", username);

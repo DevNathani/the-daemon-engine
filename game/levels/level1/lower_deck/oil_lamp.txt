@@ -1,0 +1,49 @@
+
+                            HHHH                                             
+                        HIIHHHIHIIH                                          
+                        HH     HIH                                          
+                    HHIHIIIIIIIHHIIHH                                       
+                  HIHHHIIIIIIIIIIHHHHHHIH                                    
+                    HIHHHHH     HHHHHIH                                      
+                    IIIIIIIHHHHHHIIIIHHH                                     
+                IHHI IHHHIIHHHHHHHHHHHHHHH                                  
+      HHHH HIIIIIIIH IHHHHHHHHHHHHHHHHHHIIIIIIH HHH                         
+      HHHHIIIHHHIIHIH IHHHHHHHHHHHHHHHHHHHIIIHIIIHHIHI                       
+      II HIHHIHHHIHIH IHHHHHHHHHHHHHHHHHHIHHHHIHIIH IH                       
+      HIHIHHHIH  HI  HIIIIIIIIIIIIIHHHHIH  HIHH IIIH                        
+      HIIIHIH  HIHHHIIIHHIIIIIIIIIHIIHHHII   IHHHIH                         
+      HIHHHH       IIHHHHHHHHHHHHHHHHIH      HIHIII                         
+      IIHIHI       HIHHIHHHHHHHHHHHHHI       HIHIHIH                        
+      IHHIHI       HI HHHHHHHHHHHIIHHIH       IHHHHI                        
+      HIIHHIH     HHHIIIIIIIIIHIIIIIIHHHI      IHIHII                        
+      HIHIHI     HHH                   HIIH    HIHHII                        
+      IIHHHH    IIIH         H         HHHI    HIHHIIH                       
+    HIHIHII   HIHHI          HH        HHII    HHIHIH                       
+    HIIHHI    IHHH        IHHIIH        HHIH   HHIHIIH                      
+    IHHIHI   HI H         IIHHHI         HHH    HHIIIH                      
+    IHHIHH IHHIHH       HHIIHIIHHH       H III  IHIHII                      
+    HIHIHIH  IIHHH     HIHHHIHHIIHHH      HHIII  IHIHII                      
+    HI HHHH  HHIHH     HHHHHI  HIHHHI     HHII   HIIHHIH                     
+    II HHIH  HIHHHIHI  HIHHH   HHHHHI  HHHHHHI   HIHHHIH                     
+  HIHHHHHI  HIHH   HHIHHH I      HHHHH   HHHI    HHI II                     
+  IIHHHHHH  HIHH     IHHHH  IH  HHHHH    HIHI    IHI IIH                    
+  HIHIHIHI   IHHH     IIH HHHHIH HIH     H IH    HIHHHII                    
+  IHHIIH IH  HI H         IHHHHH        HHHI      IIHHHH                    
+  IIHIHIH HIH  HIHHH    HIH IHHHHII     HHHIH      HHIHHI                    
+  IHHHHH    IH  HIHHHIHHHIHHHHHHHHIIHHHHHHH        HHIHHIH                   
+  II HHH     HII HHHHIHIIHHHHHHHHHHHIHHHHH         HHHIIIH                   
+  IIHHHHII      HHHIIIIIIIIIHHHHIIIIIIIIH         HIHIHIIH                   
+  HIIHIHHIH          HIHHHHHHHHHHHHHHH          HIHHHHHII                    
+  HIIHHIHHHHIII     HIHHHIHHHHHHHHHHHH     IIIHHHIIHIII                     
+    HIIHHIIIHHHHIIHHHHIIHHIIHHHHHHHHHHHHHHIHHIIIIHIIIH                      
+      HHIIIIIIIHHIIHHHHHHHHHHHHHHHHHHHHHHIHHHHIIIIIH                        
+          HIH  HIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHII                            
+          HIIIII  HHHIHIIHHIIIIIIIHHHHIIHHHHHHHI                            
+          HI  IHHIHHIIIIIIIIIIIIHIIIIHHHHHHHHHHH                            
+          HI  IHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH                            
+        IIII  IHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIIH                          
+        II HIHH  HHIIIHIHHHHHHHHHHHHIHHHHIIIHHHHHHHI                         
+        IIIIHHHHIIIHHHIIHHHHHHHHHIIIHIHIIIHHHHHHHIIH                         
+            HHIIIIHHHHHHHHHHHHHHHHHHHHHHHHIIIIHH                             
+                        HHHHHHHHHHIH
+

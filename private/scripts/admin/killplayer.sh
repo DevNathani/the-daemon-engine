@@ -1,7 +1,25 @@
 #!/bin/bash
+
+# =========================================================
+# THE DAEMON - KILL PLAYER
+#
+# Terminates ALL processes belonging to a player.
+#
+# Strategy:
+#   1. Validate player and UID.
+#   2. Send SIGTERM to all player processes.
+#   3. Wait 3 seconds.
+#   4. Repeatedly send SIGKILL to remaining processes.
+#   5. Verify termination.
+#   6. Record audit logs.
+# =========================================================
+
 set -u
 
+# ---------------------------------------------------------
 # CONFIGURATION
+# ---------------------------------------------------------
+
 TERM_GRACE=3
 KILL_RETRIES=5
 KILL_INTERVAL=1
@@ -9,6 +27,10 @@ KILL_INTERVAL=1
 LOG_FILE="/var/game/logs/killplayer.log"
 
 EXCLUDED_USERS=("root" "admin" "netadmin")
+
+# ---------------------------------------------------------
+# LOGGING
+# ---------------------------------------------------------
 
 log() {
     local message="$1"
@@ -18,8 +40,10 @@ log() {
         "$message" >> "$LOG_FILE"
 }
 
-
+# ---------------------------------------------------------
 # ARGUMENT VALIDATION
+# ---------------------------------------------------------
+
 if [[ $# -ne 1 || -z "${1:-}" ]]; then
     echo "Usage: $0 <username>"
     exit 1
@@ -27,19 +51,28 @@ fi
 
 PLAYER="$1"
 
+# ---------------------------------------------------------
 # ROOT PRIVILEGE CHECK
+# ---------------------------------------------------------
+
 if [[ "$EUID" -ne 0 ]]; then
     echo "[ERROR] This script must run as root."
     exit 1
 fi
 
+# ---------------------------------------------------------
 # USERNAME VALIDATION
+# ---------------------------------------------------------
+
 if [[ ! "$PLAYER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]{0,31}$ ]]; then
     echo "[ERROR] Invalid username."
     exit 1
 fi
 
+# ---------------------------------------------------------
 # PROTECTED ACCOUNTS
+# ---------------------------------------------------------
+
 for excluded in "${EXCLUDED_USERS[@]}"; do
 
     if [[ "$PLAYER" == "$excluded" ]]; then
@@ -49,7 +82,10 @@ for excluded in "${EXCLUDED_USERS[@]}"; do
 
 done
 
+# ---------------------------------------------------------
 # VERIFY PLAYER EXISTS
+# ---------------------------------------------------------
+
 if ! id "$PLAYER" >/dev/null 2>&1; then
     echo "[ERROR] User does not exist: $PLAYER"
     exit 1
@@ -61,12 +97,16 @@ UID_VALUE=$(id -u "$PLAYER") || {
 }
 
 # Never target system accounts.
+
 if (( UID_VALUE < 1000 )); then
     echo "[ERROR] Refusing to terminate system account."
     exit 1
 fi
 
+# ---------------------------------------------------------
 # VERIFY LOGGING
+# ---------------------------------------------------------
+
 if [[ ! -d /var/game/logs || -L /var/game/logs ]]; then
     echo "[ERROR] Invalid log directory."
     exit 1
@@ -94,7 +134,10 @@ if ! log "[START] USER=$PLAYER UID=$UID_VALUE"; then
     exit 1
 fi
 
+# ---------------------------------------------------------
 # INITIAL PROCESS CHECK
+# ---------------------------------------------------------
+
 echo "[INFO] Checking processes for $PLAYER..."
 
 if ! pgrep -u "$UID_VALUE" >/dev/null 2>&1; then
@@ -106,7 +149,9 @@ if ! pgrep -u "$UID_VALUE" >/dev/null 2>&1; then
     exit 0
 fi
 
+# ---------------------------------------------------------
 # STAGE 1: GRACEFUL TERMINATION
+# ---------------------------------------------------------
 
 echo "[INFO] Sending SIGTERM to $PLAYER..."
 
@@ -123,9 +168,13 @@ else
 fi
 
 # Allow processes to terminate gracefully.
+
 sleep "$TERM_GRACE"
 
+# ---------------------------------------------------------
 # STAGE 2: FORCE TERMINATION
+# ---------------------------------------------------------
+
 attempt=1
 
 while (( attempt <= KILL_RETRIES )); do
@@ -152,8 +201,10 @@ while (( attempt <= KILL_RETRIES )); do
 
 done
 
-
+# ---------------------------------------------------------
 # STAGE 3: FINAL VERIFICATION
+# ---------------------------------------------------------
+
 if pgrep -u "$UID_VALUE" >/dev/null 2>&1; then
 
     echo "[ERROR] Some processes could not be terminated."
@@ -167,7 +218,10 @@ if pgrep -u "$UID_VALUE" >/dev/null 2>&1; then
     exit 1
 fi
 
+# ---------------------------------------------------------
 # SUCCESS
+# ---------------------------------------------------------
+
 echo "[SUCCESS] All processes terminated for $PLAYER."
 
 log "[SUCCESS] All processes terminated: USER=$PLAYER UID=$UID_VALUE"

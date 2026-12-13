@@ -1,0 +1,4 @@
+A sound coil of braided hemp cable, tangled among wet kelp.
+We cannot leave useful rigging lying in this cove to foul another hull.
+Carry this entire bundle out of the cove so nothing remains behind, 
+and store it inside the helm_lock of ship_deck named stout_rigging.txt.

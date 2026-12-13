@@ -1,9 +1,16 @@
+
+# ============================================================
 # THE DAEMON - PLAYER BASHRC
+# ============================================================
 
 # Only run this configuration in interactive Bash sessions.
 [[ $- == *i* ]] || return
 
-# HARDENING 
+# ---------------- HARDENING ----------------
+
+# Apply both soft and hard limits.
+# Hard limits prevent players from increasing their own limits.
+
 __set_limit() {
     local resource="$1"
     local value="$2"
@@ -28,8 +35,13 @@ __set_limit n 1024     # Maximum open file descriptors
 
 unset -f __set_limit
 
+# NOTE:
+# These limits are additional restrictions, not complete isolation.
+# Enforce actual CPU, memory and process limits using cgroups
+# from the session/container launcher.
 
-# PLAYER IDENTITY
+
+# ---------------- PLAYER IDENTITY ----------------
 
 USER="$(id -un 2>/dev/null)"
 
@@ -41,7 +53,7 @@ fi
 readonly USER
 
 
-# ENVIRONMENT 
+# ---------------- ENVIRONMENT ----------------
 
 export LANG=C.UTF-8
 export LC_ALL=C.UTF-8
@@ -51,7 +63,7 @@ export TERM=xterm-256color
 alias ls='ls --color=auto --quoting-style=literal'
 
 
-# COLORS
+# ---------------- COLORS ----------------
 
 C_CYAN=$'\e[36m'
 C_MAGENTA=$'\e[35m'
@@ -64,7 +76,7 @@ BOLD=$'\e[1m'
 RESET=$'\e[0m'
 
 
-# INPUT HANDLING 
+# ---------------- INPUT HANDLING ----------------
 
 wait_key() {
     local prompt="${1:-Press any key to continue...}"
@@ -80,36 +92,205 @@ wait_key() {
 }
 
 
-# LEVEL MANAGEMENT 
+# ---------------- LEVEL MANAGEMENT ----------------
 
-LEVEL_LABEL="L?:Unknown"
+LEVEL_LABEL="R?:The Void"
+
+__mirror_trap() {
+    printf '%b\n' "${C_RED}$1${RESET}"
+    return 1
+}
+
+__enable_level11_mirror() {
+    # Real commands (reversed)
+    alias sl='command ls --color=auto --quoting-style=literal'
+    alias dc='builtin cd'
+    alias tac='command cat'
+    alias dwp='builtin pwd'
+    alias dnif='command find'
+    alias perg='command grep'
+    alias daeh='command head'
+    alias liat='command tail'
+    alias ssel='command less'
+    alias erom='command more'
+    alias onan='command nano'
+    alias miv='command vim'
+    alias iv='command vi'
+    alias raelc='command clear'
+    alias sgnirts='command strings'
+    alias nam='command man'
+    alias hcihw='command which'
+    alias imaohw='command whoami'
+    alias di='command id'
+    alias ohce='builtin echo'
+    alias pc='command cp'
+    alias vm='command mv'
+    alias mr='command rm'
+    alias ridkm='command mkdir'
+    alias hcuot='command touch'
+    alias eert='command tree'
+    alias kwa='command awk'
+    alias des='command sed'
+    alias tros='command sort'
+    alias cw='command wc'
+    alias ffid='command diff'
+
+    # Trap aliases for normal commands
+    alias ls='__mirror_trap "Bro really typed ls in the Mirror World. What did you expect, a train? (Oh wait...)"'
+    alias cd='__mirror_trap "Congrats, you walked straight into a tree. Try turning your keyboard around."'
+    alias cat='__mirror_trap "Meow? No. The cat refuses to cooperate until you read it backwards."'
+    alias pwd='__mirror_trap "You are lost. Literally. Even GPS gave up on you."'
+    alias find='__mirror_trap "Searching... Searching... Found: 0 clues, 100% skill issue."'
+    alias grep='__mirror_trap "grep searched your entire command history and still found no braincells."'
+    alias head='__mirror_trap "No thoughts, head empty. Flip it around."'
+    alias tail='__mirror_trap "Stop chasing your own tail, Odysseus. You spent 10 years at Troy for THIS?"'
+    alias less='__mirror_trap "You asked for less, so I gave you nothing. You are welcome."'
+    alias more='__mirror_trap "More? In this economy? Bro cannot even spell backwards."'
+    alias nano='__mirror_trap "nano? Real warriors do not even survive exit in normal mode, let alone here."'
+    alias vim='__mirror_trap "Plot twist: you are already trapped in vim. Just kidding, you cannot even open it."'
+    alias vi='__mirror_trap "vi refused to launch to save you from typing :q! for the next 45 minutes."'
+    alias clear='__mirror_trap "Trying to clear the evidence of your mistakes? Nice try. They stay on screen."'
+    alias strings='__mirror_trap "No strings attached, because none of your commands work forward."'
+    alias man='__mirror_trap "man: No manual entry for common sense."'
+    alias which='__mirror_trap "Which command? Definitely not that one, chief."'
+    alias whoami='__mirror_trap "Nobody. Ask Polyphemus how that worked out."'
+    alias id='__mirror_trap "uid=0(clown) gid=1000(lost_in_mirror_world)"'
+    alias echo='__mirror_trap "Echo... echo... echo... nobody is listening because you are facing the wrong way."'
+    alias cp='__mirror_trap "Copy-pasting from StackOverflow will not save you in Thrinacia."'
+    alias mv='__mirror_trap "Unable to move: your muscle memory is bolted to the floor."'
+    alias rm='__mirror_trap "Nice try, Helios saw that. Only thing getting deleted is your dignity."'
+    alias mkdir='__mirror_trap "Permission denied: cannot build a shelter out of pure cope."'
+    alias touch='__mirror_trap "DO NOT TOUCH THE SACRED CATTLE. Did you learn NOTHING from the story?"'
+    alias tree='__mirror_trap "The tree is upside down and the roots are laughing at you."'
+    alias awk='__mirror_trap "Well, this is awk-ward..."'
+    alias sed='__mirror_trap "sed: 100% sadness, 0% substitution."'
+    alias sort='__mirror_trap "Sort your life out first, then try reversing your commands."'
+    alias wc='__mirror_trap "Lines: 0  Words: 0  Braincells detected: -1"'
+    alias diff='__mirror_trap "diff: compared your attempt with a working brain — huge difference."'
+}
+
+__disable_level11_mirror() {
+    unalias \
+        sl dc tac dwp dnif perg daeh liat ssel erom onan miv iv raelc \
+        sgnirts nam hcihw imaohw di ohce pc vm mr ridkm hcuot eert kwa \
+        des tros cw ffid \
+        ls cd cat pwd find grep head tail less more nano vim vi clear \
+        strings man which whoami id echo cp mv rm mkdir touch tree awk \
+        sed sort wc diff \
+        2>/dev/null || true
+
+    alias ls='ls --color=auto --quoting-style=literal'
+}
+
+__has_level13_artifacts() {
+    if command -v pgrep >/dev/null 2>&1 && pgrep -r R,S,D,T -u "$USER" -x ithaca_watch >/dev/null 2>&1; then
+        return 0
+    fi
+
+    local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+    if [[ -f "${state_dir}/ithaca_watch_dir" ]]; then
+        return 0
+    fi
+
+    local -a entries=("${state_dir}"/ithaca_seal_* "${state_dir}"/ithaca_lost_*)
+    local uid_val entry
+    uid_val="$(id -u 2>/dev/null || true)"
+    if [[ -n "$uid_val" ]]; then
+        entries+=("/tmp/ithaca_seal_${uid_val}_"* "/tmp/ithaca_lost_${uid_val}_"*)
+    fi
+    for entry in "${entries[@]}"; do
+        if [[ -e "$entry" ]]; then
+            return 0
+        fi
+    done
+
+    if command -v crontab >/dev/null 2>&1 &&
+       crontab -l 2>/dev/null | grep -qE 'harbour_keeper|tide_ledger\.txt|headland_beacon_check|dock_ship_count'; then
+        return 0
+    fi
+
+    return 1
+}
+
+__cleanup_level13_if_needed() {
+    [[ -r /etc/game/level13_session.sh ]] || return 0
+    if __has_level13_artifacts; then
+        bash /etc/game/level13_session.sh --cleanup
+    fi
+}
+
+__sync_level_env() {
+    local lvl="$1"
+    local level_loaded="${2:-0}"
+
+    if [[ "$lvl" == "7" ]]; then
+        local pair name val
+        for pair in "VAR_1=122" "VAR_2=103"; do
+            name="${pair%%=*}"
+            val="${pair#*=}"
+            if [[ "$(declare -p "$name" 2>/dev/null)" != "declare -x ${name}=\"${val}\"" ]]; then
+                unset "$name" 2>/dev/null || true
+                declare -gx "${name}=${val}" 2>/dev/null || true
+            fi
+        done
+    else
+        unset VAR_1 VAR_2 2>/dev/null || true
+    fi
+
+    if [[ "$lvl" == "11" ]]; then
+        __enable_level11_mirror
+    else
+        __disable_level11_mirror
+    fi
+
+    if [[ "$lvl" == "13" ]]; then
+        if [[ "$level_loaded" == "1" ]] && [[ -r /etc/game/level13_session.sh ]]; then
+            local uid_val
+            uid_val="$(id -u 2>/dev/null || true)"
+            if [[ -n "$uid_val" ]]; then
+                rm -f "/tmp/ithaca_seal_${uid_val}_"* "/tmp/ithaca_lost_${uid_val}_"* 2>/dev/null || true
+            fi
+            bash /etc/game/level13_session.sh "$HOME"
+        fi
+    else
+        __cleanup_level13_if_needed
+    fi
+}
 
 __refresh_level() {
+    local level_loaded="${1:-0}"
     local lvl
     local name
 
     lvl=$(/opt/game/bin/utils/get_level 2>/dev/null)
 
     if [[ ! "$lvl" =~ ^[0-9]+$ ]]; then
-        LEVEL_LABEL="L?:Unknown"
+        LEVEL_LABEL="R?:The Void"
+        __sync_level_env "" "$level_loaded"
         return 1
     fi
+
+    __sync_level_env "$lvl" "$level_loaded"
 
     name=$(/opt/game/bin/utils/get_level_name "$lvl" 2>/dev/null)
 
     if [[ -z "$name" ]]; then
-        name="Level ${lvl}"
+        name="The Void"
     fi
 
-    LEVEL_LABEL="L${lvl} : ${name}"
+    LEVEL_LABEL="I${lvl} : ${name}"
     return 0
 }
 
 
-# PROMPT 
+# ---------------- PROMPT ----------------
+
 __update_prompt() {
     PS1="\[\e[36m\]theDaemon \[\e[97m\][\u] \[\e[32m\][${LEVEL_LABEL}] \[\e[33m\]\w \[\e[90m\]-> \[\e[0m\]"
 }
+
+
+# ---------------- GAME COMMANDS ----------------
 
 # Submit key and return to player's home directory.
 unlock() {
@@ -119,7 +300,9 @@ unlock() {
     builtin cd -- "$HOME" 2>/dev/null || return 1
 
     if [[ "$status" -eq 0 ]]; then
-        __refresh_level
+        __refresh_level 1
+    else
+        __refresh_level 0
     fi
     __update_prompt
 
@@ -134,14 +317,16 @@ reload() {
 
     builtin cd -- "$HOME" 2>/dev/null || return 1
 
-    __refresh_level
+    __refresh_level 0
     __update_prompt
 
     return "$status"
 }
 
 
-# LOGOS
+# ---------------- LOGOS ----------------
+
+# Load logos.
 declare -a CLUB_LOGO
 declare -a GAME_LOGO
 
@@ -158,7 +343,8 @@ MAX_LOGO_LINES=$CLUB_LINES
 [[ "$GAME_LINES" -gt "$MAX_LOGO_LINES" ]] && MAX_LOGO_LINES=$GAME_LINES
 
 
-# BOOT SEQUENCE
+# ---------------- BOOT SEQUENCE ----------------
+
 clear
 
 printf "%b\n" "${C_GREEN}[daemon] booting interface...${RESET}"
@@ -171,7 +357,8 @@ printf "%b\n\n" "${C_GREEN}[daemon] rendering...${RESET}"
 sleep 0.25
 
 
-# GLITCH ANIMATION
+# ---------------- GLITCH ANIMATION ----------------
+
 for ((i=0; i<5; i++)); do
     printf "\033[H"
 
@@ -198,7 +385,8 @@ for ((i=0; i<5; i++)); do
 done
 
 
-# FINAL LOGO
+# ---------------- FINAL LOGO ----------------
+
 clear
 sleep 0.2
 
@@ -222,7 +410,8 @@ echo
 sleep 0.2
 
 
-# INFO 
+# ---------------- INFO ----------------
+
 printf "%b\n" "${BOLD}${C_WHITE}          Welcome to The Daemon${RESET}"
 echo
 
@@ -231,7 +420,7 @@ printf "%b\n" "${C_CYAN}  Event${RESET}  : ${C_MAGENTA}The Daemon${RESET}"
 printf "%b\n" "${C_CYAN}  Host${RESET}   : ${C_YELLOW}APPLICATION CLUB${RESET}"
 echo
 
-printf "%b\n" "${C_CYAN}  Objective${RESET} : Explore your Linux environment, uncover hidden keys using command-line skills,\n                      and unlock each level to complete the challenge."
+printf "%b\n" "${C_CYAN}  Objective${RESET} : Guide Odysseus through the treacherous islands on his journey back to Ithaca.\n                      Uncover hidden keys, solve each island's trials using Linux skills, and overcome every obstacle that stands between him and home."
 echo
 
 printf "%b\n" "${C_CYAN}  Rules${RESET}:"
@@ -257,12 +446,14 @@ echo
 echo "----------------------------------------------------"
 
 
-# PRESS KEY
+# ---------------- PRESS KEY ----------------
+
 echo
 wait_key "${C_YELLOW}  Press any key to continue...${RESET}"
 
 
-# CLEAR + PROLOGUE
+# ---------------- CLEAR + PROLOGUE ----------------
+
 clear
 
 printf "%b\n" "${C_MAGENTA}${BOLD}  Prologue:${RESET}"
@@ -270,19 +461,31 @@ echo
 
 sleep 0.5
 
-echo "${C_WHITE} You have entered a controlled Linux environment.${RESET}"
-echo "${C_WHITE} Every level hides a key somewhere within your workspace.${RESET}"
-echo "${C_WHITE} Inspect files, permissions, logs, and system behavior carefully.${RESET}"
+echo "${C_WHITE} Ten long years... ten years beneath the walls of Troy.${RESET}"
+
+echo "${C_WHITE} Swords failed where cunning finally prevailed.${RESET}"
+echo "${C_WHITE} A wooden horse, hiding our finest warriors,${RESET}"
+echo "${C_WHITE} found its way through the gates of the mighty city.${RESET}"
+
+echo
+echo "${C_WHITE} By dawn, Troy had fallen, and the war was over.${RESET}"
+echo "${C_WHITE} Yet victory feels empty when home remains so far away.${RESET}"
 
 echo
 
-echo "${C_RED} Nothing is given.${RESET}"
+echo "${C_WHITE} My men long for their families, and I for Ithaca.${RESET}"
+echo "${C_WHITE} For what is the worth of conquering kingdoms,${RESET}"
+echo "${C_WHITE} if one cannot find the way back home?${RESET}"
+
+echo
+
+echo "${C_RED} Troy has fallen.${RESET}"
 sleep 0.05
 
-echo "${C_YELLOW} Everything is placed.${RESET}"
+echo "${C_YELLOW} The war is behind us, but the journey is not over.${RESET}"
 sleep 0.05
 
-echo "${C_GREEN} Only those who search will find.${RESET}"
+echo "${C_RED} I must return to Ithaca.${RESET}"
 sleep 0.05
 
 
@@ -294,18 +497,23 @@ echo
 wait_key "${C_YELLOW} Press any key to continue...${RESET}"
 
 
-# SESSION TIMEOUT
+# ---------------- SESSION TIMEOUT ----------------
+
 TMOUT=900
 readonly TMOUT
 export TMOUT
 
-# LOAD LEVEL
+# ---------------- LOAD LEVEL ----------------
+
+__cleanup_level13_if_needed
+
 if ! /opt/game/bin/player/load_level "$USER"; then
     printf '%b\n' "${C_RED}[ERROR] Failed to initialize player level.${RESET}"
     exit 1
 fi
 
 
-# INITIAL PROMPT CACHE
-__refresh_level
+# ---------------- INITIAL PROMPT CACHE ----------------
+
+__refresh_level 1
 __update_prompt

@@ -204,7 +204,7 @@ int main() {
     printf("========================================\n");
 
     printf("Level  : %d\n", level);
-    printf("Name   : %s\n", level_name ? level_name : "Unknown");
+    printf("Island : %s\n", level_name ? level_name : "Unknown");
 
     printf("----------------------------------------\n");
 

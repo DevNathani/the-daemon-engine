@@ -1,0 +1,10 @@
+There is a riddle etched onto a curved herd-horn resting beside the sun altar:
+
+Riddle 9:
+In Circe's strange hall, a silent spindle froze any eye that looked straight at it, hiding real speech in wild noise.
+Which choice draws out the clear threads woven inside?
+T) strings
+X) base64
+Y) id
+S) mv
+

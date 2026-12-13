@@ -9,10 +9,14 @@
 #include <sys/types.h>
 
 #include "db.h"
+#include "l13_cleanup.h"
 
 #define MAX_USERNAME 32
 
+// --------------------------------------------------
 // Validate username
+// --------------------------------------------------
+
 static int valid_username(const char *username)
 {
     if (!username)
@@ -33,7 +37,10 @@ static int valid_username(const char *username)
     return 1;
 }
 
+// --------------------------------------------------
 // Protect privileged accounts
+// --------------------------------------------------
+
 static int protected_user(const char *username)
 {
     static const char *protected_users[] = {
@@ -53,7 +60,10 @@ static int protected_user(const char *username)
     return 0;
 }
 
+// --------------------------------------------------
 // Check whether Linux account exists
+// --------------------------------------------------
+
 static int user_exists(const char *username)
 {
     struct passwd *pw = getpwnam(username);
@@ -61,7 +71,10 @@ static int user_exists(const char *username)
     return pw != NULL;
 }
 
+// --------------------------------------------------
 // Execute SQL statement
+// --------------------------------------------------
+
 static int execute_sql(sqlite3 *db, const char *sql)
 {
     char *error_message = NULL;
@@ -79,7 +92,10 @@ static int execute_sql(sqlite3 *db, const char *sql)
     return 0;
 }
 
+// --------------------------------------------------
 // Delete player submissions
+// --------------------------------------------------
+
 static int delete_submissions(sqlite3 *db, const char *username)
 {
     sqlite3_stmt *stmt = db_prepare(
@@ -118,7 +134,10 @@ static int delete_submissions(sqlite3 *db, const char *username)
     return 0;
 }
 
+// --------------------------------------------------
 // Reset player progress
+// --------------------------------------------------
+
 static int reset_progress(sqlite3 *db, const char *username)
 {
     sqlite3_stmt *stmt = db_prepare(
@@ -172,7 +191,10 @@ static int reset_progress(sqlite3 *db, const char *username)
     return 0;
 }
 
+// --------------------------------------------------
 // Reset database state transactionally
+// --------------------------------------------------
+
 static int reset_database(sqlite3 *db, const char *username)
 {
     if (execute_sql(db, "BEGIN IMMEDIATE") != 0)
@@ -195,6 +217,10 @@ static int reset_database(sqlite3 *db, const char *username)
 
     return 0;
 }
+
+// --------------------------------------------------
+// Main
+// --------------------------------------------------
 
 int main(int argc, char **argv)
 {
@@ -253,6 +279,8 @@ int main(int argc, char **argv)
     }
 
     db_close(db);
+
+    cleanup_player_level13(username);
 
     printf("[+] Database reset committed successfully\n");
 

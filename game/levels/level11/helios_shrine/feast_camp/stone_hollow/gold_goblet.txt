@@ -1,0 +1,10 @@
+There is a riddle carved around the base of a two-handled gold cup beside the feast stones:
+
+Riddle 2:
+On the dark shore of the dead, the prophet will not speak until a sailor proves which crew he sails with.
+Which choice reveals the mark of your own band?
+Q) pwd -g
+V) ls -g
+I) grep -g
+P) id -g
+

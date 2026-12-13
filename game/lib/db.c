@@ -4,7 +4,7 @@
 #include <unistd.h>
 
 #ifdef DEV
-#define DB_PATH "/home/k1ra/linux-game/var/game/db/game.db"
+#define DB_PATH "/home/k1ra/game-server/var/game/db/game.db"
 #else
 #define DB_PATH "/var/game/db/game.db"
 #endif

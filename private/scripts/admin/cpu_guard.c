@@ -20,6 +20,12 @@
 #include <time.h>
 #include <unistd.h>
 
+/* =========================================================
+   THE DAEMON - CPU WATCHDOG
+   C implementation using Linux /proc and pidfd
+   No cgroups, no external monitoring commands
+   ========================================================= */
+
 #define CPU_THRESHOLD       15.0
 #define MONITOR_INTERVAL    2
 #define TERM_GRACE          3
@@ -43,6 +49,10 @@ static volatile sig_atomic_t running = 1;
 
 static gid_t game_gid;
 static long clock_ticks;
+
+/* =========================================================
+   PROCESS TRACKING
+   ========================================================= */
 
 typedef struct Process {
     pid_t pid;
@@ -75,6 +85,10 @@ typedef struct {
 
 static Process *process_list = NULL;
 
+/* =========================================================
+   TIME UTILITIES
+   ========================================================= */
+
 static double monotonic_time(void)
 {
     struct timespec ts;
@@ -98,6 +112,10 @@ static void sleep_seconds(int seconds)
             break;
     }
 }
+
+/* =========================================================
+   LOGGING
+   ========================================================= */
 
 static bool prepare_log(void)
 {

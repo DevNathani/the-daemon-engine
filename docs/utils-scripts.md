@@ -9,7 +9,7 @@ This document details the utility binaries under `private/scripts/utils/` (insta
 | Binary | Source | Container Path | Mode | Purpose |
 |---|---|---|---|---|
 | `get_level` | `private/scripts/utils/get_level.c` | `/opt/game/bin/utils/get_level` | `4711` (SUID) | Prints the calling player's current integer level to `stdout` |
-| `get_level_name` | `private/scripts/utils/get_level_name.c` | `/opt/game/bin/utils/get_level_name` | `4711` (SUID) | Prints the configured name of the calling player's current level to `stdout` |
+| `get_level_name` | `private/scripts/utils/get_level_name.c` | `/opt/game/bin/utils/get_level_name` | `4711` (SUID) | Prints the Odyssey name of the calling player's current level to `stdout` |
 
 ---
 
@@ -18,6 +18,7 @@ This document details the utility binaries under `private/scripts/utils/` (insta
 - **Source:** `private/scripts/utils/get_level.c` (SUID `4711`, linked with `game/lib/db.c -lsqlite3`)
 - **Callers:**
   - `/etc/game/.bashrc` (`__refresh_level`) to populate the cached `LEVEL_LABEL` used in the player's `PS1` prompt.
+  - `reload_level.c` (`reload`) via `pipe()` + `fork()` to detect whether the player is on Level 13 (`Ithaca`) before/after reloading.
 - **How it works:**
   1. Identifies the real calling user safely via `getuid()` -> `getpwuid(uid)->pw_name`.
   2. Opens `/var/game/db/game.db` (or the dev DB when compiled with `-DDEV`) via `db_open()`.
@@ -31,7 +32,7 @@ This document details the utility binaries under `private/scripts/utils/` (insta
 
 - **Source:** `private/scripts/utils/get_level_name.c` (SUID `4711`, linked with `game/lib/db.c -lsqlite3`)
 - **Callers:**
-  - `/etc/game/.bashrc` (`__refresh_level`) to format `LEVEL_LABEL="L<lvl> : <Name>"`.
+  - `/etc/game/.bashrc` (`__refresh_level`) to format `LEVEL_LABEL="I<lvl> : <Name>"`.
 - **How it works:**
   1. Resolves the username using `getlogin()`, falling back to `getenv("USER")` if `getlogin()` returns `NULL`. *(Note: Unlike `get_level.c`, it does not use `getuid()`/`getpwuid()`, and ignores any CLI arguments—it always queries the current user's level in `progress` and looks up that level's name in `levels`.)*
   2. Opens SQLite via `db_open()`.
@@ -45,7 +46,7 @@ This document details the utility binaries under `private/scripts/utils/` (insta
 All database-backed `player`, `admin`, and `utils` C binaries link against `game/lib/db.c`:
 
 - **Database Path Selection:**
-  - `#ifdef DEV`: `/home/k1ra/linux-game/var/game/db/game.db`
+  - `#ifdef DEV`: `/home/k1ra/game-server/var/game/db/game.db`
   - Production (default): `/var/game/db/game.db`
 - **Connection Pragmas (`db_open()`):**
   - `sqlite3_busy_timeout(db, 5000)` (waits up to 5 seconds on lock contention)

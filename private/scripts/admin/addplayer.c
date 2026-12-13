@@ -25,8 +25,10 @@ typedef struct {
     int progress_failed;
 } SyncStats;
 
+/* ---------------------------------------------------------
+   Validate Linux username
+   --------------------------------------------------------- */
 
-// Validate Linux username
 int valid_username(const char *user) {
 
     if (!user || !*user || strlen(user) > 32)
@@ -44,8 +46,11 @@ int valid_username(const char *user) {
     return 1;
 }
 
-//   Validate password
-//   Plain-text storage is intentional.
+/* ---------------------------------------------------------
+   Validate password
+   Plain-text storage is intentional.
+   --------------------------------------------------------- */
+
 int valid_password(const char *pass) {
 
     if (!pass || !*pass)
@@ -59,8 +64,10 @@ int valid_password(const char *pass) {
     return 1;
 }
 
+/* ---------------------------------------------------------
+   Execute command without shell interpretation
+   --------------------------------------------------------- */
 
-// Execute command without shell interpretation
 int run_command(char *const argv[]) {
 
     pid_t pid = fork();
@@ -89,7 +96,11 @@ int run_command(char *const argv[]) {
         ? 0 : -1;
 }
 
-// Set password using pipe + chpasswd
+/* ---------------------------------------------------------
+   Set password using pipe + chpasswd
+   No shell interpolation.
+   --------------------------------------------------------- */
+
 int set_password(const char *user, const char *pass) {
 
     int pipefd[2];
@@ -188,7 +199,10 @@ int set_password(const char *user, const char *pass) {
     return 0;
 }
 
-// Reconcile player home directory
+/* ---------------------------------------------------------
+   Reconcile player home directory
+   --------------------------------------------------------- */
+
 int reconcile_home(const char *user, const struct passwd *pw) {
 
     char expected_home[256];
@@ -248,8 +262,10 @@ int reconcile_home(const char *user, const struct passwd *pw) {
     return 0;
 }
 
+/* ---------------------------------------------------------
+   Reconcile Linux system account
+   --------------------------------------------------------- */
 
-// Reconcile Linux system account
 int reconcile_player(const char *user, const char *pass) {
 
     if (!valid_username(user)) {
@@ -368,7 +384,10 @@ int reconcile_player(const char *user, const char *pass) {
     return newly_created ? 1 : 0;
 }
 
-// Initialize progress if missing
+/* ---------------------------------------------------------
+   Initialize progress if missing
+   --------------------------------------------------------- */
+
 int ensure_progress(sqlite3 *db, const char *user) {
 
     sqlite3_stmt *stmt = db_prepare(
@@ -399,6 +418,10 @@ int ensure_progress(sqlite3 *db, const char *user) {
 
     return changes;
 }
+
+/* ---------------------------------------------------------
+   Main
+   --------------------------------------------------------- */
 
 int main(void) {
 
@@ -513,6 +536,10 @@ int main(void) {
 
     sqlite3_finalize(stmt);
     db_close(db);
+
+    /* -----------------------------------------------------
+       Summary
+       ----------------------------------------------------- */
 
     printf("\n");
     printf("========================================\n");

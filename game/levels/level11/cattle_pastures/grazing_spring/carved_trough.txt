@@ -1,0 +1,18 @@
+There are two riddles carved along the stone rim of the cattle trough:
+
+Riddle 7:
+In the Cicones' raided storehouse, some scrolls had to be locked tight while others stayed open for the watch.
+Which choice changes the rules on who can use a scroll?
+E) chmod
+R) pwd
+C) cat
+G) grep
+
+Riddle 3:
+High on the giants' foggy cliff, a sailor loses sight of the harbour and forgets his place in the realm.
+Which choice names the ground beneath his feet?
+C) cd
+F) ls
+A) pwd
+I) find
+

@@ -94,7 +94,7 @@ CREATE TABLE progress (
     FOREIGN KEY(username) REFERENCES players(username)
 );
 ```
-- `level`: Active level index (`0`–`1` in the starter base template; incremented to `max_level + 1` upon solving the final level).
+- `level`: Active level index (`0`–`13` in the Odyssey campaign; incremented to `max_level + 1` upon solving the final level).
 - `completed`: `0` while active, `1` once all levels are solved (`new_level > MAX(levels.level)`).
 - `score`: Cumulative score earned across completed levels.
 - `gaveup`: `1` if `giveup` was used on the current level (reset to `0` upon advancing via `check_and_advance` or admin `jumpplayer`/`resetplayer`).
@@ -131,7 +131,7 @@ CREATE TABLE levels (
 );
 ```
 - `hash`: 64-character lowercase hex SHA-256 digest of the level's solution key.
-- `score`: Points awarded upon solving the level without giving up (configured in `CSVs/levels.csv`, e.g., `5` and `10` in the starter base levels).
+- `score`: Points awarded upon solving the level without giving up (configured in `CSVs/levels.csv`, e.g., `2` through `28` across Levels `0`–`13`).
 
 ### `level_content`
 Level-specific story text and hints (separated from `levels` metadata).

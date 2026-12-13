@@ -1,0 +1,27 @@
+Circe's golden loom stands silent beside a heap of purple wool.
+No enchanted song stirs the threads tonight;
+the hall rests in an eerie silence, as though awaiting an unseen visitor.
+
+Among the intricate patterns woven into the cloth, one peculiar mark catches the eye
+       .  ..   .           .                 .        .   .                    . .    .                        . .        
+  .   ..                . -@@@@@@@=            .    .   .    
+.                   .    *@@@@@@@@@*.    .    . .            
+       .        .        @@@@@@@@@@@.  ..                  . 
+                  .     .@@@@@@@@@@@       .                .
+      .    .  .     .    =@@@@@@@@@+   ..               .    
+           .           .   %@@@@@%     .      .            . 
+        .            ..     .     .               . .  .    .
+          .      .                   .            .       .  
+     .      .                   .      .          .         .
+ .       .    .     . .      -=-    .  .  .   .              
+ .          .         .   #@@@@@@@#    ..              . .   
+        .                #@@@@@@@@@#  .              .       
+                         @@@@@@@@@@@         .   ..         .
+                 .       =@@@@@@@@@@                     .   
+         .  .              *@@@@@@@# .   .       .        .  
+     .   .        ..          =@@@@     ..     .            .
+   .                   ..     @@@@       .     .             
+.      .          .     .   :@@@+   .             .          
+    .. .        .      .  =@@@=               .              
+  .            ..         =.               .           . .   
+

@@ -1,0 +1,7 @@
+A heavy bronze lever connects to thick iron rods that disappear deep into the cliff bedrock.
+The mechanism rests cold and unmoving.
+Because the device is wired to be triggered from the distant cliff platform, 
+it cannot be run through a local shortcut.
+It must be called through its complete, 
+absolute path starting with the root of the island to reach this chamber.
+

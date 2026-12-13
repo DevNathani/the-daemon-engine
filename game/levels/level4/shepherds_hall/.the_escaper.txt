@@ -1,0 +1,7 @@
+I am Gintoki, a prisoner who once lived in this cave.
+I found a way to escape, but the Cyclops nearly caught me.
+The secret was hidden in the three strange files nearby: -, --, and dash.
+I used diff to compare them and find what was missing.
+
+The strange markings on these files troubled me. I tried many ways to compare them, but the cave kept hiding its secrets. Only when I looked at the files from where I stood (./) did the truth begin to emerge.
+

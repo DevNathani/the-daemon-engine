@@ -1,0 +1,6 @@
+A wooden tablet listing the crew of Ithaca:
+
+'Every sailor on this ship carries a mark of who he is, revealed by id, 
+yet together all of us share one group ID.
+Ask id for help to learn how to show only your group ID.
+Put that number right after the dash at the end of the ritual script's output (no spaces).'

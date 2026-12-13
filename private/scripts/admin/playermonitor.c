@@ -12,6 +12,11 @@
 
 #include "db.h"
 
+/* =========================================================
+   THE DAEMON - LIVE PLAYER MONITOR
+   Dynamic memory allocation
+   ========================================================= */
+
 #define CELL_W 16
 #define USER_W 14
 
@@ -21,6 +26,10 @@
 #define MAX_LEVEL_INDEX 100000
 
 static volatile sig_atomic_t running = 1;
+
+/* =========================================================
+   DATA STRUCTURES
+   ========================================================= */
 
 typedef struct {
     char cell[32];
@@ -39,6 +48,7 @@ typedef struct {
 } Player;
 
 /* Dynamic player array. */
+
 static Player *players = NULL;
 
 static size_t player_count = 0;
@@ -46,15 +56,20 @@ static size_t player_capacity = 0;
 
 static int max_level = 0;
 
+/* =========================================================
+   SIGNAL HANDLING
+   ========================================================= */
 
-// SIGNAL HANDLING
 static void handle_signal(int signal_number)
 {
     (void)signal_number;
     running = 0;
 }
 
-// MEMORY MANAGEMENT
+/* =========================================================
+   MEMORY MANAGEMENT
+   ========================================================= */
+
 static void free_players(void)
 {
     for (size_t i = 0; i < player_count; i++) {
@@ -69,8 +84,10 @@ static void free_players(void)
     max_level = 0;
 }
 
+/* ---------------------------------------------------------
+   Grow player array
+   --------------------------------------------------------- */
 
-// Grow player array
 static bool reserve_players(size_t required)
 {
     if (required <= player_capacity)
@@ -105,8 +122,10 @@ static bool reserve_players(size_t required)
     return true;
 }
 
+/* ---------------------------------------------------------
+   Grow individual player's level array
+   --------------------------------------------------------- */
 
-//  Grow individual player's level array
 static bool reserve_levels(Player *player, size_t required)
 {
     if (required <= player->level_capacity)
@@ -157,7 +176,10 @@ static bool reserve_levels(Player *player, size_t required)
     return true;
 }
 
-// GET OR CREATE PLAYER
+/* =========================================================
+   GET OR CREATE PLAYER
+   ========================================================= */
+
 static Player *get_player(const char *name)
 {
     if (!name || name[0] == '\0')
@@ -196,8 +218,10 @@ static Player *get_player(const char *name)
     return player;
 }
 
+/* =========================================================
+   FORMAT TIMESTAMP
+   ========================================================= */
 
-// FORMAT TIMESTAMP
 static void format_level_time(
     time_t timestamp,
     char *buffer,
@@ -223,7 +247,10 @@ static void format_level_time(
     }
 }
 
-// LOAD DATABASE DATA
+/* =========================================================
+   LOAD DATABASE DATA
+   ========================================================= */
+
 static int load_data(sqlite3 *db)
 {
     const char *query =
@@ -402,8 +429,10 @@ static int load_data(sqlite3 *db)
     return 0;
 }
 
+/* =========================================================
+   SORT PLAYERS BY SCORE
+   ========================================================= */
 
-// SORT PLAYERS BY SCORE
 static int compare_score(const void *a, const void *b)
 {
     const Player *p1 = a;
@@ -418,7 +447,10 @@ static int compare_score(const void *a, const void *b)
     return strcmp(p1->username, p2->username);
 }
 
-// PRINT PLAYER MONITOR
+/* =========================================================
+   PRINT PLAYER MONITOR
+   ========================================================= */
+
 static void print_table(void)
 {
     printf("\033[H\033[J");
@@ -502,6 +534,10 @@ static void print_table(void)
 
     fflush(stdout);
 }
+
+/* =========================================================
+   MAIN
+   ========================================================= */
 
 int main(void)
 {

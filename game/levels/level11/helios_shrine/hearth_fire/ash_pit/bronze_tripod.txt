@@ -1,0 +1,18 @@
+There are two riddles hammered into the brass band around the smoking fire-tripod:
+
+Riddle 4:
+On the island of the sweet lotus, one true whisper lay buried deep inside a long scroll of idle talk.
+Which choice picks out only the lines that bear the sign you seek?
+S) diff
+I) tar
+Y) chmod
+K) grep
+
+Riddle 6:
+On Circe's island, her warnings for the sea were rolled tightly into one sealed bundle.
+Which choice opens that named bundle and spreads its hidden scrolls out before you?
+T) tar -cf
+J) tar -xf
+D) unzip
+M) gunzip
+

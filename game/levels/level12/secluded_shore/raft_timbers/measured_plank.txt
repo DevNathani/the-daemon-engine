@@ -1,0 +1,7 @@
+A smoothed alder plank rests beside the raft beams, 
+scored into a grid of rows and columns:
+
+Read each chosen record's base-sixteen dump as a two-dimensional table of rows and columns.
+From both keys, take the byte representation resting in the second row and third column.
+and join the two together to uncover the truth.
+

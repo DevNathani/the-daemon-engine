@@ -277,7 +277,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // SYNC LEVEL
+    // -------- SYNC LEVEL --------
     char *rsync_args[] = {
         RSYNC,
         "-rlptD",
@@ -294,7 +294,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // FIX OWNERSHIP
+    // -------- FIX OWNERSHIP --------
     char usergrp[128];
     int grp_len = snprintf(usergrp, sizeof(usergrp),
                    "%s:%s", user, user);
@@ -318,7 +318,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // FIX PERMISSIONS 
+    // -------- FIX PERMISSIONS --------
     if (chmod(dst, 0700) == -1) {
         perror("chmod");
         return 1;

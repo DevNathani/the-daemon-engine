@@ -1,0 +1,12 @@
+A baked clay tile found on the scribe's workbench:
+
+'There are two rites to cast authority over any record:
+
+THE COMMON RITE (Flag by Flag):
+  [spell] +[flag] <target>  -> Grants that flag
+  [spell] -[flag] <target>  -> Banishes that flag
+
+THE ELITE RITE (All at Once):
+  [spell] [octal] <target>  -> Reshapes all authority in a single strike
+
+Where [octal] is a three-digit cipher representing the three tiers of the realm.'

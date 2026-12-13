@@ -96,6 +96,10 @@ RUN chown root:root /opt/game/bin/player/load_level
 RUN chmod 4711 /opt/game/bin/player/load_level
 
 RUN chmod 111 /opt/game/bin/player/game_complete
+RUN chmod 111 /opt/game/bin/player/odyssey_cutscene
+RUN chmod 111 /opt/game/bin/player/odyssey_tty_cutscene
+RUN chmod 711 /opt/game/bin/player/harbour_keeper
+RUN chmod 711 /opt/game/bin/player/ithaca_watch
 
 RUN chown root:root /opt/game/bin/utils/get_level
 RUN chmod 4711 /opt/game/bin/utils/get_level
@@ -127,6 +131,8 @@ RUN ln -s /opt/game/bin/player/unlock /usr/local/bin/unlock
 RUN ln -s /opt/game/bin/player/reload /usr/local/bin/reload
 RUN ln -s /opt/game/bin/player/giveup /usr/local/bin/giveup
 RUN ln -s /opt/game/bin/player/instructions /usr/local/bin/instructions
+RUN ln -s /opt/game/bin/player/harbour_keeper /usr/bin/harbour_keeper
+RUN ln -s /opt/game/bin/player/ithaca_watch /usr/local/bin/ithaca_watch
 
 # Admin Sudoer
 COPY docker/admin_sudoers /etc/sudoers.d/admin
@@ -145,9 +151,12 @@ RUN mkdir -p /etc/game/
 COPY private/templates/bashrc /etc/game/.bashrc
 RUN chown root:root /etc/game/.bashrc  && \
     chmod 444 /etc/game/.bashrc 
+COPY docker/level13_session.sh /etc/game/level13_session.sh
+RUN chown root:root /etc/game/level13_session.sh && \
+    chmod 755 /etc/game/level13_session.sh
 
 RUN echo '' >> /etc/bashrc && \
-    echo '# theDaemon player shell (interactive)' >> /etc/bashrc && \
+    echo '# shellford player shell (interactive)' >> /etc/bashrc && \
     echo 'if [[ $- == *i* ]] && id -nG "$USER" 2>/dev/null | grep -qw game; then' >> /etc/bashrc && \
     echo '  [ -f /etc/game/.bashrc ] && source /etc/game/.bashrc' >> /etc/bashrc && \
     echo 'fi' >> /etc/bashrc

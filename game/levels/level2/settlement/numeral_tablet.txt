@@ -1,0 +1,19 @@
+A heavy black slate inscribed with the high cipher of the elite:
+
+------------------------------------------------------------
+THE DISCIPLINE OF THE ELITE: THE THREE TIERS
+------------------------------------------------------------
+Every [octal] cipher is formed by three digits, one for each tier:
+  1. User   (u) : The master who created the record
+  2. Group  (g) : The trusted inner clan
+  3. Others (o) : The world outside
+
+Within each tier, the three flags (r, w, x) are set using binary (1 = active, 0 = inactive):
+
+| Tier   | Flag: r | Flag: w | Flag: x | Binary Triplet |
+|:-------|:-------:|:-------:|:-------:|:--------------:|
+| User   |    1    |    1    |    0    |      110       |
+| Group  |    1    |    0    |    0    |      100       |
+| Others |    1    |    0    |    0    |      100       |
+
+Nine marks for three digits. Each tier must become one number, from the first tier to the third.

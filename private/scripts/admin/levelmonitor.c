@@ -7,19 +7,28 @@
 
 #include "db.h"
 
+/* =========================================================
+   THE DAEMON - LIVE LEVEL MONITOR
+   ========================================================= */
+
 #define REFRESH_INTERVAL 2
 
 static volatile sig_atomic_t running = 1;
 
+/* ---------------------------------------------------------
+   Signal handling
+   --------------------------------------------------------- */
 
-// Signal handling
 static void handle_signal(int signal_number)
 {
     (void)signal_number;
     running = 0;
 }
 
-// Display level monitor
+/* ---------------------------------------------------------
+   Display level monitor
+   --------------------------------------------------------- */
+
 static void display(sqlite3 *db)
 {
     const char *query =
@@ -89,6 +98,10 @@ static void display(sqlite3 *db)
 
     fflush(stdout);
 }
+
+/* ---------------------------------------------------------
+   Main
+   --------------------------------------------------------- */
 
 int main(void)
 {

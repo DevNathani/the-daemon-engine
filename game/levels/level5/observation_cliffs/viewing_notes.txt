@@ -1,0 +1,10 @@
+There is always a place where you are standing, even if you do not think about it.
+
+Every command you type begins from where you currently are,
+and that location decides what happens next.
+
+If something does not work...
+
+stop and ask yourself:
+where am I standing right now?
+

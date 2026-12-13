@@ -27,6 +27,15 @@
 
 using namespace std;
 
+// ============================================================
+// THE DAEMON - SSH MONITOR V2
+// Fedora/OpenSSH process layout assumed by this implementation:
+//   PID 1: sshd
+//   root child: "sshd-session: USER [postauth]" (connection leader)
+//   player child: "sshd-session: USER@..." (session process)
+// Enforcement targets only the verified player-owned child.
+// ============================================================
+
 enum class Mode { MONITOR, ENFORCE };
 enum class TerminationResult { SIGNAL_SENT, ALREADY_EXITED, FAILED };
 

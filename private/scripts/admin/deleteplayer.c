@@ -9,10 +9,14 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 
+#include "l13_cleanup.h"
+
 #define GAME_UID_MIN 1000
 
+/* ---------------------------------------------------------
+   Validate username
+   --------------------------------------------------------- */
 
-// Validate username
 int valid_username(const char *user) {
 
     if (!user || !*user || strlen(user) > 32)
@@ -32,8 +36,10 @@ int valid_username(const char *user) {
     return 1;
 }
 
+/* ---------------------------------------------------------
+   Execute command without shell
+   --------------------------------------------------------- */
 
-// Execute command without shell
 int run_command(char *const argv[]) {
 
     pid_t pid = fork();
@@ -65,8 +71,10 @@ int run_command(char *const argv[]) {
         ? 0 : -1;
 }
 
+/* ---------------------------------------------------------
+   Delete Linux system account
+   --------------------------------------------------------- */
 
-// Delete Linux system account
 int delete_system_user(const char *user) {
 
     struct passwd *pw = getpwnam(user);
@@ -112,6 +120,8 @@ int delete_system_user(const char *user) {
 
     printf("[+] Deleting Linux account: %s\n", user);
 
+    cleanup_player_level13(user);
+
     char *args[] = {
         "userdel",
         "-r",
@@ -132,6 +142,10 @@ int delete_system_user(const char *user) {
 
     return 0;
 }
+
+/* ---------------------------------------------------------
+   Main
+   --------------------------------------------------------- */
 
 int main(int argc, char **argv) {
 

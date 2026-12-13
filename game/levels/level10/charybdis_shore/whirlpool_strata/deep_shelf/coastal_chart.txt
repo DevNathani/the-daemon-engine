@@ -1,0 +1,3 @@
+A wax-treated coastline parchment weighted beneath flat stones above the roaring funnel.
+Leave this original chart anchored right where it lies for ships behind us, 
+and set a twin copy inside the helm_lock of ship_deck named strait_chart.txt.

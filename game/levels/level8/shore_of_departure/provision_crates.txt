@@ -1,0 +1,13 @@
+      +-----+
+      |\   /|
+      | \ / |
+      | / \ |
+      |/   \|
+   +--+--+--+--+
+   |\   /|\   /|
+   | \ / | \ / |
+   | / \ | / \ |
+   |/___\|/___\|
+
+Strong baskets filled with barley bread, red wine, and salted deer meat.
+

@@ -1,0 +1,10 @@
+There is a riddle stamped on the blade of a snapped ash oar washed onto the sand:
+
+Riddle 8:
+Before Odysseus sailed toward the straits, Circe wrote her warning in an unfamiliar code of mixed letters so strangers could not read it.
+Which choice turns her hidden writing back into plain speech?
+D) tar -xf
+Z) base64 -d
+P) strings -d
+H) diff -b
+

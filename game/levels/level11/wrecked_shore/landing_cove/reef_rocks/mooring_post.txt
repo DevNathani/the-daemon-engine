@@ -1,0 +1,10 @@
+There is a riddle carved into a storm-split oak post wedged among the reef rocks:
+
+Riddle 1:
+On the open sea, a ship's cabin held one quiet note that ordinary eyes always skipped past.
+Which choice brings all things in the room into view?
+A) ls -l
+B) ls -a
+C) dir
+D) echo *
+

@@ -17,7 +17,7 @@ linux-game/
 ├── .gitignore                  # Excludes runtime state (var/, var/game/), build objects, and level hash files
 │
 ├── CSVs/                       # Authoritative seed data imported into SQLite
-│   ├── levels.csv              # Level index, level name, SHA-256 key hash, and level score
+│   ├── levels.csv              # Level index, Odyssey name, SHA-256 key hash, and level score
 │   ├── level-content.csv       # Level narrative messages and final give-up hints
 │   └── players.csv             # Player roster (usernames & credentials)
 │
@@ -32,7 +32,8 @@ linux-game/
 │   ├── init_state.sh           # Container ENTRYPOINT: initializes /run/utmp, /var/game, and crond
 │   ├── 90-daemon.conf          # PAM limits config (/etc/security/limits.d/90-daemon.conf)
 │   ├── game_sudoers            # Sudoers policy for %game
-│   └── admin_sudoers           # Sudoers policy for %gameadmin
+│   ├── admin_sudoers           # Sudoers policy for %gameadmin
+│   └── level13_session.sh      # Level 13 (Ithaca) user-space harbour watch/cron session helper
 │
 ├── docs/                       # Detailed technical documentation
 │   ├── repository.md
@@ -49,7 +50,7 @@ linux-game/
 │   │   ├── admin/              # Admin binaries & scripts 
 │   │   ├── player/             # Player binaries 
 │   │   └── utils/              # Helper binaries
-│   ├── levels/                 # Challenge level templates (level0, level1, ...)
+│   ├── levels/                 # Odyssey challenge templates
 │   └── lib/                    # Shared C SQLite database layer (db.h, db.c)
 │
 ├── private/                    # Host-only sources, dev binaries, and shell templates (NOT copied wholesale into container)
@@ -97,10 +98,11 @@ Only runtime-needed assets are baked into the `game-server:theDaemon` image:
 |---|---|---|
 | `game/assets` | `/opt/game/assets` | ASCII logos and error presentation text |
 | `game/bin` | `/opt/game/bin` | Compiled `player/`, `admin/`, and `utils/` binaries |
-| `game/levels` | `/opt/game/levels` | Authoritative level templates (`level0`, `level1`, ...) |
+| `game/levels` | `/opt/game/levels` | Authoritative Odyssey level templates (`level0`–`level13`) |
 | `private/templates/bashrc` | `/etc/game/.bashrc` | Interactive player shell config (hooked in `/etc/bashrc`) |
 | `private/templates/admin_bashrc` | `/home/admin/.bashrc` | Admin interactive shell config and command aliases |
 | `private/templates/admin_bash_profile` | `/home/admin/.bash_profile` | Admin login profile |
+| `docker/level13_session.sh` | `/etc/game/level13_session.sh` | Level 13 (Ithaca) harbour watch/cron session helper |
 | `docker/90-daemon.conf` | `/etc/security/limits.d/90-daemon.conf` | PAM login limit for `@game` |
 | `docker/game_sudoers` | `/etc/sudoers.d/game` | Player `sudo` restriction |
 | `docker/admin_sudoers` | `/etc/sudoers.d/admin` | Admin `sudo` rule |

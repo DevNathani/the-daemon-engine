@@ -1,0 +1,4 @@
+A file without an extension may not just be a text file. 
+It could be something that runs.
+Try to run it as you run a compiled C code.
+

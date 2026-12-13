@@ -6,10 +6,14 @@
 #include <unistd.h>
 #include <time.h>
 #include <errno.h>
+#include <signal.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <pwd.h>
 
 #include "db.h"
+
+#define CUTSCENE_BIN "/opt/game/bin/player/odyssey_tty_cutscene"
 
 #define RESET   "\033[0m"
 #define RED     "\033[1;31m"
@@ -21,6 +25,10 @@
 #define WHITE   "\033[1;37m"
 #define BOLD    "\033[1m"
 
+/* ---------------------------------------------------------
+   Delay helper
+   --------------------------------------------------------- */
+
 void delay_ms(long milliseconds) {
     struct timespec req;
 
@@ -30,7 +38,10 @@ void delay_ms(long milliseconds) {
     while (nanosleep(&req, &req) == -1 && errno == EINTR);
 }
 
-// Typewriter Effect
+/* ---------------------------------------------------------
+   Typewriter effect
+   --------------------------------------------------------- */
+
 void typewriter(const char *text, unsigned int delay_us) {
     struct timespec req;
     req.tv_sec = delay_us / 1000000U;
@@ -44,12 +55,20 @@ void typewriter(const char *text, unsigned int delay_us) {
     }
 }
 
+/* ---------------------------------------------------------
+   Interpreted text
+   --------------------------------------------------------- */
+
 void print_interpreted(const char *text) {
     if (!text) return;
 
     typewriter(text, 30000);
     printf("\n");
 }
+
+/* ---------------------------------------------------------
+   Print message
+   --------------------------------------------------------- */
 
 void print_message(const char *message) {
     if (!message) return;
@@ -59,8 +78,10 @@ void print_message(const char *message) {
     printf("\n");
 }
 
+/* ---------------------------------------------------------
+   Get current user using real UID
+   --------------------------------------------------------- */
 
-//   Get current user using real UID
 const char *get_current_user(void) {
     uid_t uid = getuid();
     struct passwd *pw = getpwuid(uid);
@@ -73,7 +94,10 @@ const char *get_current_user(void) {
     return pw->pw_name;
 }
 
-// Fetch player score and completion status
+/* ---------------------------------------------------------
+   Fetch player score and completion status
+   --------------------------------------------------------- */
+
 int db_get_player_state(
     sqlite3 *db,
     const char *user,
@@ -116,6 +140,62 @@ int db_get_player_state(
     return 0;
 }
 
+/* ---------------------------------------------------------
+   Play finale cutscene cleanly with dropped privileges
+   --------------------------------------------------------- */
+
+void play_cutscene(const char *bin_path) {
+    if (!bin_path || !isatty(STDOUT_FILENO) || access(bin_path, X_OK) != 0) {
+        return;
+    }
+
+    struct sigaction sa_ign, sa_old;
+    memset(&sa_ign, 0, sizeof(sa_ign));
+    sa_ign.sa_handler = SIG_IGN;
+    sigemptyset(&sa_ign.sa_mask);
+
+    int sig_saved = (sigaction(SIGINT, &sa_ign, &sa_old) == 0);
+
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        if (sig_saved) {
+            sigaction(SIGINT, &sa_old, NULL);
+        }
+
+        gid_t rgid = getgid();
+        uid_t ruid = getuid();
+
+        if (setgid(rgid) != 0 || setuid(ruid) != 0 ||
+            getegid() != rgid || geteuid() != ruid) {
+            _exit(126);
+        }
+
+        execl(bin_path, "odyssey_cutscene", (char *)NULL);
+        _exit(127);
+    }
+
+    if (pid > 0) {
+        int status;
+        while (waitpid(pid, &status, 0) == -1) {
+            if (errno != EINTR) {
+                break;
+            }
+        }
+        /* Restore cursor visibility and clean screen after ASCII animation. */
+        printf("\033[?25h" RESET "\033[2J\033[H");
+        fflush(stdout);
+    }
+
+    if (sig_saved) {
+        sigaction(SIGINT, &sa_old, NULL);
+    }
+}
+
+/* ---------------------------------------------------------
+   Main
+   --------------------------------------------------------- */
+
 int main(int argc, char *argv[]) {
 
     if (argc != 2) {
@@ -131,15 +211,20 @@ int main(int argc, char *argv[]) {
 
     /* Prevent one player from accessing another player's
        completion screen. */
- 
+
     if (strcmp(user, argv[1]) != 0) {
         fprintf(stderr, RED "[ERROR] Permission denied.\n" RESET);
         return 1;
     }
 
     const char *event = "The Daemon";
+    const char *cutscene_path = CUTSCENE_BIN;
 
     setvbuf(stdout, NULL, _IONBF, 0);
+
+    /* -----------------------------------------------------
+       Fetch current date and time
+       ----------------------------------------------------- */
 
     time_t now = time(NULL);
     struct tm *local = localtime(&now);
@@ -157,6 +242,10 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, RED "[ERROR] Unable to format date/time.\n" RESET);
         return 1;
     }
+
+    /* -----------------------------------------------------
+       Database connection and player validation
+       ----------------------------------------------------- */
 
     sqlite3 *db = db_open();
 
@@ -182,17 +271,23 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    printf("\033[2J\033[H\n");
+    /* -----------------------------------------------------
+       Cutscene & Odyssey completion presentation
+       ----------------------------------------------------- */
 
-    delay_ms(200);
+    play_cutscene(cutscene_path);
+
+    printf("\n");
+
+    delay_ms(300);
 
     printf(CYAN BOLD);
     typewriter("========================================================\n", 12000);
-    typewriter("              THE DAEMON : CHALLENGE COMPLETE           \n", 18000);
+    typewriter("            THE DAEMON : RETURN TO ITHACA               \n", 18000);
     typewriter("========================================================\n", 12000);
     printf(RESET);
 
-    delay_ms(300);
+    delay_ms(400);
 
     printf("\n");
 
@@ -202,19 +297,37 @@ int main(int argc, char *argv[]) {
     typewriter("!\n", 20000);
     printf(RESET);
 
-    delay_ms(300);
+    delay_ms(400);
 
     printf("\n");
 
     printf(WHITE);
     typewriter(
-        "You have navigated every level, uncovered every hidden key,\n"
-        "and mastered the challenges inside The Daemon.\n",
+        "From the fallen walls of Troy across treacherous seas,\n"
+        "you have guided Odysseus safely home to Ithaca.\n",
         18000
     );
     printf(RESET);
 
     delay_ms(400);
+
+    printf("\n");
+
+    printf(YELLOW);
+    typewriter("Every island trial conquered.\n", 18000);
+    typewriter("Every cipher unlocked. Every suitor defeated.\n", 18000);
+    typewriter(
+        "Beneath a waking harbour sky, Queen Penelope and Telemachus\n"
+        "wait beside the olive-wood hearth—the long voyage is over.\n",
+        18000
+    );
+    printf(RESET);
+
+    delay_ms(600);
+
+    /* -----------------------------------------------------
+       Final score presentation
+       ----------------------------------------------------- */
 
     printf("\n\n");
 
@@ -224,7 +337,7 @@ int main(int argc, char *argv[]) {
     typewriter("========================================================\n", 12000);
     printf(RESET);
 
-    delay_ms(300);
+    delay_ms(400);
 
     printf("\n");
 
@@ -241,8 +354,10 @@ int main(int argc, char *argv[]) {
     printf("\n" RESET);
 
     printf(CYAN);
-    typewriter("Status       : ", 18000);
-    printf(GREEN "ALL LEVELS COMPLETE\n" RESET);
+    typewriter("Voyage       : ", 18000);
+    printf(WHITE);
+    typewriter("Troy -> Ithaca (All Levels Complete)", 18000);
+    printf("\n" RESET);
 
     printf(CYAN);
     typewriter("Date         : ", 18000);
@@ -257,16 +372,20 @@ int main(int argc, char *argv[]) {
     printf("\n" RESET);
 
     printf(CYAN);
+    typewriter("Completion   : ", 18000);
+    printf(GREEN "HOMECOMING ACHIEVED\n" RESET);
+
+    printf(CYAN);
     typewriter("Final Score  : ", 18000);
     printf(YELLOW "%d\n" RESET, score);
 
-    delay_ms(500);
+    delay_ms(600);
 
     printf("\n");
 
     printf(GREEN BOLD);
     typewriter("========================================================\n", 12000);
-    typewriter("                 THANK YOU FOR PLAYING!                 \n", 18000);
+    typewriter("       WELCOME HOME TO ITHACA! THANK YOU FOR PLAYING!   \n", 18000);
     typewriter("========================================================\n", 12000);
     printf(RESET);
 

@@ -9,22 +9,29 @@
 
 #include "db.h"
 
+/* =========================================================
+   THE DAEMON - LIVE LEADERBOARD
+   ========================================================= */
 
 #define REFRESH_INTERVAL 2
 #define LEADERBOARD_LIMIT 10
 
 static volatile sig_atomic_t running = 1;
 
+/* ---------------------------------------------------------
+   Signal handling
+   --------------------------------------------------------- */
 
-// Signal handling
 static void handle_signal(int signal_number)
 {
     (void)signal_number;
     running = 0;
 }
 
+/* ---------------------------------------------------------
+   Timestamp formatting
+   --------------------------------------------------------- */
 
-// Timestamp formatting
 static void format_timestamp(
     sqlite3_int64 timestamp,
     char *buffer,
@@ -56,8 +63,10 @@ static void format_timestamp(
     }
 }
 
+/* ---------------------------------------------------------
+   Display leaderboard
+   --------------------------------------------------------- */
 
-// Display leaderboard
 static void display(sqlite3 *db)
 {
     const char *query =
@@ -135,6 +144,10 @@ static void display(sqlite3 *db)
 
     fflush(stdout);
 }
+
+/* ---------------------------------------------------------
+   Main
+   --------------------------------------------------------- */
 
 int main(void)
 {

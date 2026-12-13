@@ -11,7 +11,7 @@ All admin tools reside in `/opt/game/bin/admin` (`admin:admin`, `700`) and are t
 | Tool / File | Source | Alias (`admin_bashrc`) | Privilege Required | Purpose |
 |---|---|---|---|---|
 | `addplayer` | `private/scripts/admin/addplayer.c` | `addp` | `root` (`geteuid() == 0`) | Reconciles Linux accounts, passwords, `game` group, `/home/<user>`, and `progress` rows from `players` table |
-| `deleteplayer` | `private/scripts/admin/deleteplayer.c` | `delp` | `root` (`geteuid() == 0`) | Runs `userdel -r <user>` while preserving SQLite records |
+| `deleteplayer` | `private/scripts/admin/deleteplayer.c` | `delp` | `root` (`geteuid() == 0`) | Cleans Level 13 state and runs `userdel -r <user>` while preserving SQLite records |
 | `resetplayer` | `private/scripts/admin/resetplayer.c` | `resp` | `root` (`geteuid() == 0`) | Clears `submissions` and resets `progress` to level `0`, score `0` (does not reload workspace) |
 | `jumpplayer` | `private/scripts/admin/jumpplayer.c` | `jump` | `root` (`geteuid() == 0`) | Moves a player to a target level in `progress` (preserves score & submissions) |
 | `leaderboard` | `private/scripts/admin/leaderboard.c` | `leaderboard` | DB read (`root` via `sudo`) | Live top-10 leaderboard refreshing every 2 seconds |
@@ -21,6 +21,7 @@ All admin tools reside in `/opt/game/bin/admin` (`admin:admin`, `700`) and are t
 | `cpu_guard` | `private/scripts/admin/cpu_guard.c` | `guardCPU` | `root` | Linux `/proc` + `pidfd` CPU watchdog (`> 15%` CPU -> `SIGTERM`, then `SIGKILL` after `3s`) |
 | `cpu_guard.sh` | `game/bin/admin/cpu_guard.sh` | — | `root` | Legacy Bash CPU watchdog using `ps` (superseded by `cpu_guard.c`) |
 | `killplayer.sh` | `private/scripts/admin/killplayer.sh` | `killp` | `root` (`EUID == 0`) | Terminates all processes owned by a player (`SIGTERM`, then `SIGKILL` retries) with audit logging |
+| `l13_cleanup.h` | `private/scripts/admin/l13_cleanup.h` | *(header)* | `root` | Shared Level 13 (`ithaca_watch`, cron, `/tmp`, `~/.local/state`) cleanup helper |
 
 ---
 
@@ -42,19 +43,20 @@ All admin tools reside in `/opt/game/bin/admin` (`admin:admin`, `700`) and are t
 
 ## 2. `deleteplayer.c` (`deleteplayer` / `delp`)
 
-- **Source:** `private/scripts/admin/deleteplayer.c`
+- **Source:** `private/scripts/admin/deleteplayer.c` (includes `l13_cleanup.h`)
 - **Usage:** `sudo /opt/game/bin/admin/deleteplayer <username>`
 - **How it works:**
   1. Requires `geteuid() == 0` and validates `<username>`.
   2. Looks up `getpwnam(user)`; refuses to delete any account with `UID < 1000` (`GAME_UID_MIN`).
   3. Verifies `pw->pw_dir` equals `/home/<username>`.
-  4. Executes `userdel -r <username>` to remove the Linux account and home directory, while **intentionally preserving** SQLite records in `players`, `progress`, and `submissions`.
+  4. Calls `cleanup_player_level13(user)` to stop `ithaca_watch`, strip Level 13 cron entries, and remove `/tmp` & state files.
+  5. Executes `userdel -r <username>` to remove the Linux account and home directory, while **intentionally preserving** SQLite records in `players`, `progress`, and `submissions`.
 
 ---
 
 ## 3. `resetplayer.c` (`resetplayer` / `resp`)
 
-- **Source:** `private/scripts/admin/resetplayer.c` (linked with `db.c -lsqlite3`)
+- **Source:** `private/scripts/admin/resetplayer.c` (linked with `db.c -lsqlite3`, includes `l13_cleanup.h`)
 - **Usage:** `sudo /opt/game/bin/admin/resetplayer <username>`
 - **How it works:**
   1. Requires `geteuid() == 0`, validates `<username>` (`[a-zA-Z0-9_]{1,32}`), and blocks protected accounts (`root`, `admin`, `netadmin`).
@@ -62,18 +64,19 @@ All admin tools reside in `/opt/game/bin/admin` (`admin:admin`, `700`) and are t
   3. Opens SQLite (`sqlite3_busy_timeout(db, 3000)`) and inside `BEGIN IMMEDIATE` -> `COMMIT`:
      - `DELETE FROM submissions WHERE username = ?`
      - `UPDATE progress SET level = 0, score = 0, completed = 0, gaveup = 0, last_updated = strftime('%s','now') WHERE username = ?` (requires `sqlite3_changes(db) == 1`).
-  4. **Intentionally does not reload `/home/<username>`**; instructs the admin to tell the player to reconnect and run `load_level`.
+  4. Calls `cleanup_player_level13(username)`.
+  5. **Intentionally does not reload `/home/<username>`**; instructs the admin to tell the player to reconnect and run `load_level`.
 
 ---
 
 ## 4. `jumpplayer.c` (`jumpplayer` / `jump`)
 
-- **Source:** `private/scripts/admin/jumpplayer.c` (linked with `db.c -lsqlite3`)
+- **Source:** `private/scripts/admin/jumpplayer.c` (linked with `db.c -lsqlite3`, includes `l13_cleanup.h`)
 - **Usage:** `sudo /opt/game/bin/admin/jumpplayer <username> <target_level>`
 - **How it works:**
   1. Requires `geteuid() == 0`, validates `<username>`, parses non-negative integer `<target_level>`, confirms Linux user exists (`getpwnam`), and verifies `target_level` exists in `levels`.
   2. Inside `BEGIN IMMEDIATE` -> `COMMIT`, updates `progress` (`level = ?, gaveup = 0, completed = 0, last_updated = now`), preserving `score` and `submissions` history.
-  3. Reminds the admin that the workspace was not reloaded (the player must reconnect/run `load_level`).
+  3. Calls `cleanup_player_level13(username)` and reminds the admin that the workspace was not reloaded (the player must reconnect/run `load_level`).
 
 ---
 
@@ -145,4 +148,15 @@ All admin tools reside in `/opt/game/bin/admin` (`admin:admin`, `700`) and are t
      - Sends `pkill -TERM -u <uid>` and waits `TERM_GRACE = 3s`.
      - Retries `pkill -KILL -u <uid>` up to `5` times (`1s` apart) while processes remain.
      - Verifies zero remaining processes via `pgrep` and logs all actions to `/var/game/logs/killplayer.log`.
+
+---
+
+## 11. `l13_cleanup.h` (Shared Cleanup Header)
+
+- **Source:** `private/scripts/admin/l13_cleanup.h`
+- **Used by:** `deleteplayer.c`, `jumpplayer.c`, `resetplayer.c`
+- **How it works:** Provides `cleanup_player_level13(const char *username)` for `UID >= 1000` accounts:
+  1. Terminates `ithaca_watch` (`pkill -TERM`, waits up to `500 ms`, escalates to `pkill -KILL`).
+  2. Reads `crontab -u <username> -l`, strips Level 13 lines (`harbour_keeper`, `tide_ledger.txt`, `headland_beacon_check`, `dock_ship_count`, and Royal Harbour comment headers), and updates or removes (`crontab -r`) the user's crontab.
+  3. Unlinks `/tmp/ithaca_seal_<uid>_*`, `/tmp/ithaca_lost_<uid>_*`, and `<home>/.local/state/ithaca_*`.
 

@@ -54,7 +54,7 @@ This document details all Linux users, groups, sudoers policies, SSH/PAM restric
   @game    -    maxlogins    1
   ```
   Restricts each player in group `game` to a single concurrent login session.
-- `/etc/pam.d/crond`: `pam_loginuid.so` is commented out and `system-auth` is replaced with `pam_keyinit.so revoke` + `pam_permit.so` so container `crond` can execute player cron jobs if a future theme uses scheduled tasks without failing under `maxlogins=1`.
+- `/etc/pam.d/crond`: `pam_loginuid.so` is commented out and `system-auth` is replaced with `pam_keyinit.so revoke` + `pam_permit.so` so container `crond` executes player cron jobs (such as Level 13 `harbour_keeper`) without failing under `maxlogins=1`.
 
 ### Shell Startup & Resource Limits
 - `/etc/game/.bashrc` (`root:root`, `444`): Installed from `private/templates/bashrc` and sourced by `/etc/bashrc` when `$- == *i*` and `id -nG "$USER"` includes `game`.
@@ -90,6 +90,7 @@ This document details all Linux users, groups, sudoers policies, SSH/PAM restric
 | `/opt/game/bin` | `root:root` | `711` | Traverse-only; prevents directory listing |
 | `/opt/game/bin/admin` | `admin:admin` | `700` | Admin-only directory; inaccessible to players |
 | `/opt/game/bin/admin/*` | `admin:admin` | `755` / `700` (inherited from `COPY` + `chown -R`) | Executed by `admin` using `sudo` (`admin_bashrc` aliases) |
+| `/etc/game/level13_session.sh` | `root:root` | `755` | Level 13 user-space session/watcher helper |
 
 ### Player Binaries (`/opt/game/bin/player/`)
 
@@ -101,6 +102,10 @@ This document details all Linux users, groups, sudoers policies, SSH/PAM restric
 | `unlock` | `root:root` | `111` | Execute-only wrapper invoking `check_and_advance` and `load_level` |
 | `reload` | `root:root` | `111` | Execute-only wrapper invoking `load_level` |
 | `game_complete` | `root:root` | `111` | Execute-only completion screen binary |
+| `odyssey_cutscene` | `root:root` | `111` | Execute-only ASCII cutscene binary |
+| `odyssey_tty_cutscene` | `root:root` | `111` | Execute-only TTY ASCII cutscene binary |
+| `harbour_keeper` | `root:root` | `711` | Level 13 keeper binary; creates `tide_ledger.txt` with mode `0644` (`O_CREAT \| O_EXCL \| O_NOFOLLOW`) |
+| `ithaca_watch` | `root:root` | `711` | Level 13 background watcher binary |
 | `instructions` | `root:root` | `755` (default `COPY`) | Displays game rules and command usage |
 
 ### Utility Binaries (`/opt/game/bin/utils/`)
@@ -118,6 +123,8 @@ This document details all Linux users, groups, sudoers policies, SSH/PAM restric
 | `/usr/local/bin/reload` | `/opt/game/bin/player/reload` |
 | `/usr/local/bin/giveup` | `/opt/game/bin/player/giveup` |
 | `/usr/local/bin/instructions` | `/opt/game/bin/player/instructions` |
+| `/usr/local/bin/ithaca_watch` | `/opt/game/bin/player/ithaca_watch` |
+| `/usr/bin/harbour_keeper` | `/opt/game/bin/player/harbour_keeper` |
 
 ---
 
@@ -129,7 +136,10 @@ This document details all Linux users, groups, sudoers policies, SSH/PAM restric
   2. Syncs template to `/home/<user>` using `/usr/bin/rsync -rlptD --delete --no-links --exclude=hash`, preserving file permissions (`-p`) while blocking symlinks (`--no-links`) and excluding any `hash` file.
   3. Runs `/usr/bin/chown -R -- <user>:<user> /home/<user>`.
   4. Enforces `chmod 0700 /home/<user>`.
-- **Starter template files & directories:** Standard `644` (files) and `755` (directories) inside `game/levels/level0/` and `game/levels/level1/`, owned by `<user>:<user>` once copied into `/home/<user>`. Custom per-challenge permissions (such as `000` or `755`) placed in future level templates are preserved by `rsync -p`.
+- **Intentional per-file challenge permissions inside `game/levels/` (preserved by `rsync -p`):**
+  - **Mode `000` (permission puzzle files):** `level2/settlement/grain_record.txt`, `level2/watch_post/guard_record.txt`
+  - **Mode `755` (executable challenge artifacts):** `level2/raiders_camp/inspect_spoils`, `level5/mechanisms/harbour_device`, `level6` pig executables (`lazy-pig`, `circes_room/*-pig`, `dining_hall/*-pig`, `yard/*-pig`), `level9` (`faint_song`, `front_bow/.locked_box`, `lower_deck/cargo_room/.locked_box`), `level10` (`narrow_passage/strait_watcher`, `scylla_cliffs/upper_crag/forge_seal`, `ship_deck/watcher_alcove/the_silver_hair_guy`), and `level13` (`royal_harbour/argos`, `royal_harbour/watch_post/harbour_seal`).
+  - **All other level files & directories:** Standard `644` (files) and `755` (directories), owned by `<user>:<user>` once copied into `/home/<user>`.
 
 ---
 

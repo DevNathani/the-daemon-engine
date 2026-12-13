@@ -1,0 +1,11 @@
+A sheet of hammered bronze mounted above the weapon rack, detailing the garrison flags:
+
+'Every record on this ridge is governed by three ancient flags:
+
+| Flag | Meaning | Purpose                       |
+|:----:|:-------:|-------------------------------|
+|  r   |  read   | View the contents of the file |
+|  w   |  write  | Modify or carve new marks     |
+|  x   | execute | Run or invoke the order       |
+
+To see which flags currently cling to an object, shine the light of ls -l upon it.'

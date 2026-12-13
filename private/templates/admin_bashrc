@@ -1,4 +1,7 @@
+
+# ==================================================
 # THE DAEMON - ADMIN BASH CONFIGURATION
+# ==================================================
 
 # Interactive shells only
 case $- in
@@ -6,7 +9,7 @@ case $- in
     *) return ;;
 esac
 
-# ENVIRONMENT
+# -------- ENVIRONMENT --------
 
 export LANG=C
 export LC_ALL=C
@@ -16,7 +19,8 @@ export LC_ALL=C
 : "${TERM:=xterm-256color}"
 export TERM
 
-# COLORS 
+# -------- COLORS --------
+
 C_RED=$'\e[31m'
 C_GREEN=$'\e[32m'
 C_BLUE=$'\e[34m'
@@ -27,25 +31,32 @@ C_WHITE=$'\e[97m'
 BOLD=$'\e[1m'
 RESET=$'\e[0m'
 
-# PROMPT
+# -------- PROMPT --------
+
 PS1="\[${BOLD}${C_RED}\][ADMIN @ \h]\[${RESET}\] "\
 "\[${C_BLUE}\]\w "\
 "\[${C_GREEN}\]\\$ \[${RESET}\]"
 
-# SAFE DEFAULTS 
+# -------- SAFE DEFAULTS --------
+
 umask 022
 
+# Optional: prevent accidental overwriting with >
+# Enable only if you understand its effect on shell redirections.
+# set -o noclobber
 
-# BASIC ALIASES
+# -------- BASIC ALIASES --------
+
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
 
-# GAME CONTROLS
+# -------- GAME CONTROLS --------
+
 GAME_BIN="/opt/game/bin/admin"
 
 # SSH monitoring
-alias sshmon-monitor="sudo ${GAME_BIN}/sshmonitor --mode monitor --once"
+alias sshmon-monitor="sudo ${GAME_BIN}/sshmonitor--mode monitor --once"
 alias sshmon-enforce="sudo ${GAME_BIN}/sshmonitor --mode enforce --interval 2 --timeout-ms 1000 --log-file /var/game/logs/sshmonitor.log"
 
 # Player management
@@ -61,21 +72,25 @@ alias player-logs="sudo ${GAME_BIN}/playermonitor"
 alias guardCPU="sudo ${GAME_BIN}/cpu_guard"
 alias jump="sudo ${GAME_BIN}/jumpplayer"
 
-# QUICK DEBUG
+# -------- QUICK DEBUG --------
+
 alias players="sudo ls /home"
 
-# SYSTEM MONITOR
+# -------- SYSTEM MONITOR --------
+
 alias mem="free -h"
 alias cpu="top -o %CPU"
 alias proc="ps aux --sort=-%cpu | head"
 
-# RELOAD CONFIGURATION
+# -------- RELOAD CONFIGURATION --------
+
 powers() {
     source "$HOME/.bashrc"
     echo "[INFO] Admin configuration reloaded."
 }
 
-# ADMIN PANEL 
+# -------- ADMIN PANEL --------
+
 if [[ -t 1 ]]; then
 
     clear
@@ -92,7 +107,7 @@ if [[ -t 1 ]]; then
     printf "%bUser     :%b %s\n" \
         "${C_WHITE}" "${RESET}" "$(id -un)"
 
-    printf "%bHost     :%b theDaemon\n" \
+    printf "%bHost     :%b Shellford\n" \
         "${C_WHITE}" "${RESET}"
 
     printf "%bTime     :%b %s\n\n" \

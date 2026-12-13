@@ -1,0 +1,14 @@
+            .---.
+            | o |
+         ___|___|___
+        [___________]
+             | |
+             | |
+        .    | |    .
+       / \   | |   / \
+      /   \__|_|__/   \
+     '--.___________ .-'
+
+A heavy iron anchor lies wedged among the reef rocks, snapped from its chain.
+Not even stout iron could save our ship once the crew broke their oath.
+

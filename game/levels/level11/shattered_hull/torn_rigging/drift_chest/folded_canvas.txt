@@ -1,0 +1,19 @@
+There are two riddles written on the corner of a salt-stained strip of torn sail:
+
+Riddle 5:
+Bound to the mast near the Sirens' rocks, Odysseus let their sweet song drift by and kept only the troubled cry hidden beneath it.
+Which mark turns only that warning away into a scroll?
+K) >
+W) 1>
+U) 2>
+L) <
+
+Riddle 10:
+Between Scylla's cliff and the whirlpool Charybdis, a lone keepsake must cross to the ship's helm, 
+for none can remain behind on the rock.
+Which choice bears it away whole to its new home?
+N) cp
+E) cat
+B) diff
+O) mv
+
