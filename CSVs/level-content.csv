@@ -1,0 +1,2 @@
+0,"Level 0 cleared! You have navigated your starter workspace and verified key submission.\nProceed onward to Level 1.","Final Hint: Check inside ~/notes/readme.txt using cat ~/notes/readme.txt."
+1,"Level 1 cleared! You uncovered hidden filesystem entries and completed the base campaign.","Final Hint: List hidden files inside ~/vault/ using ls -la ~/vault/ and read .secret_key.txt."

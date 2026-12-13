@@ -1,0 +1,311 @@
+# THE DAEMON - PLAYER BASHRC
+
+# Only run this configuration in interactive Bash sessions.
+[[ $- == *i* ]] || return
+
+# HARDENING 
+__set_limit() {
+    local resource="$1"
+    local value="$2"
+
+    if ! ulimit -S "-${resource}" "$value" 2>/dev/null; then
+        echo "[FATAL] Failed to set soft limit: -$resource" >&2
+        exit 1
+    fi
+
+    if ! ulimit -H "-${resource}" "$value" 2>/dev/null; then
+        echo "[FATAL] Failed to set hard limit: -$resource" >&2
+        exit 1
+    fi
+}
+
+__set_limit u 25       # Maximum processes
+__set_limit f 20480    # Maximum file size: 10 MiB (512-byte blocks)
+__set_limit v 524288   # Virtual memory: 512 MiB (KB)
+__set_limit s 8192     # Stack size: 8 MiB (KB)
+__set_limit c 0        # Disable core dumps
+__set_limit n 1024     # Maximum open file descriptors
+
+unset -f __set_limit
+
+
+# PLAYER IDENTITY
+
+USER="$(id -un 2>/dev/null)"
+
+if [[ -z "$USER" ]]; then
+    printf '%s\n' "[ERROR] Unable to identify player."
+    exit 1
+fi
+
+readonly USER
+
+
+# ENVIRONMENT 
+
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+export LC_CTYPE=C.UTF-8
+export TERM=xterm-256color
+
+alias ls='ls --color=auto --quoting-style=literal'
+
+
+# COLORS
+
+C_CYAN=$'\e[36m'
+C_MAGENTA=$'\e[35m'
+C_GRAY=$'\e[90m'
+C_WHITE=$'\e[97m'
+C_GREEN=$'\e[32m'
+C_YELLOW=$'\e[33m'
+C_RED=$'\e[91m'
+BOLD=$'\e[1m'
+RESET=$'\e[0m'
+
+
+# INPUT HANDLING 
+
+wait_key() {
+    local prompt="${1:-Press any key to continue...}"
+
+    # Flush pending input.
+    while IFS= read -r -t 0; do
+        IFS= read -r
+    done
+
+    printf '%b' "$prompt"
+    read -n 1 -s -r
+    echo
+}
+
+
+# LEVEL MANAGEMENT 
+
+LEVEL_LABEL="L?:Unknown"
+
+__refresh_level() {
+    local lvl
+    local name
+
+    lvl=$(/opt/game/bin/utils/get_level 2>/dev/null)
+
+    if [[ ! "$lvl" =~ ^[0-9]+$ ]]; then
+        LEVEL_LABEL="L?:Unknown"
+        return 1
+    fi
+
+    name=$(/opt/game/bin/utils/get_level_name "$lvl" 2>/dev/null)
+
+    if [[ -z "$name" ]]; then
+        name="Level ${lvl}"
+    fi
+
+    LEVEL_LABEL="L${lvl} : ${name}"
+    return 0
+}
+
+
+# PROMPT 
+__update_prompt() {
+    PS1="\[\e[36m\]theDaemon \[\e[97m\][\u] \[\e[32m\][${LEVEL_LABEL}] \[\e[33m\]\w \[\e[90m\]-> \[\e[0m\]"
+}
+
+# Submit key and return to player's home directory.
+unlock() {
+    /usr/local/bin/unlock "$@"
+    local status=$?
+
+    builtin cd -- "$HOME" 2>/dev/null || return 1
+
+    if [[ "$status" -eq 0 ]]; then
+        __refresh_level
+    fi
+    __update_prompt
+
+    return "$status"
+}
+
+
+# Reload current level and return to player's home directory.
+reload() {
+    /usr/local/bin/reload "$@"
+    local status=$?
+
+    builtin cd -- "$HOME" 2>/dev/null || return 1
+
+    __refresh_level
+    __update_prompt
+
+    return "$status"
+}
+
+
+# LOGOS
+declare -a CLUB_LOGO
+declare -a GAME_LOGO
+
+mapfile -t CLUB_LOGO < /opt/game/assets/club_logo.txt 2>/dev/null
+mapfile -t GAME_LOGO < /opt/game/assets/game_logo.txt 2>/dev/null
+
+LEFT_WIDTH=40
+RIGHT_WIDTH=40
+
+CLUB_LINES=${#CLUB_LOGO[@]}
+GAME_LINES=${#GAME_LOGO[@]}
+
+MAX_LOGO_LINES=$CLUB_LINES
+[[ "$GAME_LINES" -gt "$MAX_LOGO_LINES" ]] && MAX_LOGO_LINES=$GAME_LINES
+
+
+# BOOT SEQUENCE
+clear
+
+printf "%b\n" "${C_GREEN}[daemon] booting interface...${RESET}"
+sleep 0.25
+
+printf "%b\n" "${C_GREEN}[daemon] loading modules...${RESET}"
+sleep 0.25
+
+printf "%b\n\n" "${C_GREEN}[daemon] rendering...${RESET}"
+sleep 0.25
+
+
+# GLITCH ANIMATION
+for ((i=0; i<5; i++)); do
+    printf "\033[H"
+
+    for ((j=0; j<MAX_LOGO_LINES; j++)); do
+        LEFT="${CLUB_LOGO[j]:-}"
+        RIGHT="${GAME_LOGO[j]:-}"
+
+        OFFSET=$((RANDOM % 3))
+        COLOR=$((RANDOM % 3))
+
+        case $COLOR in
+            0) C=$C_RED ;;
+            1) C=$C_GREEN ;;
+            2) C=$C_CYAN ;;
+        esac
+
+        printf "%*s ${C}%-*s${RESET}  ${C}%-*s${RESET}\n" \
+            "$OFFSET" "" \
+            "$LEFT_WIDTH" "$LEFT" \
+            "$RIGHT_WIDTH" "$RIGHT"
+    done
+
+    sleep 0.2
+done
+
+
+# FINAL LOGO
+clear
+sleep 0.2
+
+for ((i=0; i<MAX_LOGO_LINES; i++)); do
+    LEFT="${CLUB_LOGO[i]:-}"
+    RIGHT="${GAME_LOGO[i]:-}"
+
+    printf " ${C_YELLOW}%-*s${RESET}  ${C_CYAN}%-*s${RESET}\n" \
+        "$LEFT_WIDTH" "$LEFT" \
+        "$RIGHT_WIDTH" "$RIGHT"
+
+    sleep 0.15
+done
+
+sleep 0.3
+
+echo
+printf "%b\n" "${C_GRAY}------------------------------------------------------------${RESET}"
+echo
+
+sleep 0.2
+
+
+# INFO 
+printf "%b\n" "${BOLD}${C_WHITE}          Welcome to The Daemon${RESET}"
+echo
+
+printf "%b\n" "${C_CYAN}  Player${RESET} : ${USER}"
+printf "%b\n" "${C_CYAN}  Event${RESET}  : ${C_MAGENTA}The Daemon${RESET}"
+printf "%b\n" "${C_CYAN}  Host${RESET}   : ${C_YELLOW}APPLICATION CLUB${RESET}"
+echo
+
+printf "%b\n" "${C_CYAN}  Objective${RESET} : Explore your Linux environment, uncover hidden keys using command-line skills,\n                      and unlock each level to complete the challenge."
+echo
+
+printf "%b\n" "${C_CYAN}  Rules${RESET}:"
+
+printf "%b\n" "  ${C_WHITE}  • You are free to explore the entire system, but the key will always be hidden within your home directory (~/<user>).${RESET}"
+
+printf "%b\n" "  ${C_WHITE}  • Explore files in the your home directory${RESET}"
+printf "%b\n" "  ${C_WHITE}  • No brute-force or automation${RESET}"
+printf "%b\n" "  ${C_WHITE}  • Do not modify system files${RESET}"
+printf "%b\n" "  ${C_WHITE}  • Play fair & ENJOY THE LEARNING${RESET}"
+
+echo
+
+printf "%b\n" "${C_CYAN}  Available Commands:${RESET}"
+
+printf "%b\n" "   ${C_GREEN}  unlock${RESET}       -> submit your key"
+printf "%b\n" "   ${C_GREEN}  giveup${RESET}       -> reveal current level final hint (0 points)"
+printf "%b\n" "   ${C_GREEN}  reload${RESET}       -> reload current level"
+printf "%b\n" "   ${C_GREEN}  instructions${RESET} -> Display instructions"
+
+printf "\n"
+echo
+echo "----------------------------------------------------"
+
+
+# PRESS KEY
+echo
+wait_key "${C_YELLOW}  Press any key to continue...${RESET}"
+
+
+# CLEAR + PROLOGUE
+clear
+
+printf "%b\n" "${C_MAGENTA}${BOLD}  Prologue:${RESET}"
+echo
+
+sleep 0.5
+
+echo "${C_WHITE} You have entered a controlled Linux environment.${RESET}"
+echo "${C_WHITE} Every level hides a key somewhere within your workspace.${RESET}"
+echo "${C_WHITE} Inspect files, permissions, logs, and system behavior carefully.${RESET}"
+
+echo
+
+echo "${C_RED} Nothing is given.${RESET}"
+sleep 0.05
+
+echo "${C_YELLOW} Everything is placed.${RESET}"
+sleep 0.05
+
+echo "${C_GREEN} Only those who search will find.${RESET}"
+sleep 0.05
+
+
+echo
+echo
+echo "----------------------------------------------------"
+echo
+
+wait_key "${C_YELLOW} Press any key to continue...${RESET}"
+
+
+# SESSION TIMEOUT
+TMOUT=900
+readonly TMOUT
+export TMOUT
+
+# LOAD LEVEL
+if ! /opt/game/bin/player/load_level "$USER"; then
+    printf '%b\n' "${C_RED}[ERROR] Failed to initialize player level.${RESET}"
+    exit 1
+fi
+
+
+# INITIAL PROMPT CACHE
+__refresh_level
+__update_prompt

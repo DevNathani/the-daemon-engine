@@ -1,7 +1,5 @@
-SCENE : THE COURTYARD
+LEVEL 1 — VAULT: Hidden Paths
 
-The environment feels heavy and unnatural.
-Everything is still… like something unseen is present.
-
-Maybe the ivy is hiding something.
+Not every file is visible by default.
+Inspect hidden files inside `vault` (try `ls -la`) to uncover the next key.
 

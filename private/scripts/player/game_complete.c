@@ -1,148 +1,274 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <time.h>
-#include <string.h>
 #include <errno.h>
 #include <sys/types.h>
-#include "db.h"
 #include <pwd.h>
 
-#define TROPHY_FILE "/opt/game/assets/trophy.txt"
+#include "db.h"
 
-/* ANSI escape codes */
-#define CLR_SCREEN "\033[2J\033[H"
-#define GREEN  "\033[32m"
-#define WHITE  "\033[97m"
-#define GRAY   "\033[90m"
-#define BOLD   "\033[1m"
-#define RESET  "\033[0m"
-#define CYAN   "\033[36m"
-#define YELLOW "\033[33m"
-#define PURPLE "\033[35m"
+#define RESET   "\033[0m"
+#define RED     "\033[1;31m"
+#define GREEN   "\033[1;32m"
+#define YELLOW  "\033[1;33m"
+#define BLUE    "\033[1;34m"
+#define CYAN    "\033[1;36m"
+#define MAGENTA "\033[1;35m"
+#define WHITE   "\033[1;37m"
+#define BOLD    "\033[1m"
 
-void print_interpreted(const char *s) {
-    while (*s) {
-        if (*s == '\\') {
-            s++;
-            switch (*s) {
-                case 'n': putchar('\n'); break;
-                case 't': putchar('\t'); break;
-                case '\\': putchar('\\'); break;
-                default:
-                    putchar('\\');
-                    putchar(*s);
-            }
-        } else {
-            putchar(*s);
-        }
-        s++;
+void delay_ms(long milliseconds) {
+    struct timespec req;
+
+    req.tv_sec = milliseconds / 1000;
+    req.tv_nsec = (milliseconds % 1000) * 1000000L;
+
+    while (nanosleep(&req, &req) == -1 && errno == EINTR);
+}
+
+// Typewriter Effect
+void typewriter(const char *text, unsigned int delay_us) {
+    struct timespec req;
+    req.tv_sec = delay_us / 1000000U;
+    req.tv_nsec = (long)(delay_us % 1000000U) * 1000L;
+
+    while (*text) {
+        putchar(*text++);
+        fflush(stdout);
+        struct timespec rem = req;
+        while (nanosleep(&rem, &rem) == -1 && errno == EINTR);
     }
 }
 
-void print_message(const char *hint) {
-    print_interpreted(hint);
-    putchar('\n');
+void print_interpreted(const char *text) {
+    if (!text) return;
+
+    typewriter(text, 30000);
+    printf("\n");
 }
 
-/* get score from DB */
-int db_get_score(sqlite3 *db, const char *user) {
-    sqlite3_stmt *stmt = db_prepare(db,
-        "SELECT score FROM progress WHERE username=?"
-    );
+void print_message(const char *message) {
+    if (!message) return;
 
-    if (!stmt) return 0;
-
-    int score = 0;
-
-    sqlite3_bind_text(stmt, 1, user, -1, SQLITE_STATIC);
-
-    if (db_step(stmt) == SQLITE_ROW) {
-        score = sqlite3_column_int(stmt, 0);
-    }
-
-    sqlite3_finalize(stmt);
-    return score;
+    printf("\n");
+    typewriter(message, 30000);
+    printf("\n");
 }
 
-const char* get_current_user() {
-    uid_t uid = getuid();                 // real user
+
+//   Get current user using real UID
+const char *get_current_user(void) {
+    uid_t uid = getuid();
     struct passwd *pw = getpwuid(uid);
-    if (!pw) return NULL;
+
+    if (!pw || !pw->pw_name) {
+        fprintf(stderr, RED "[ERROR] Unable to identify player.\n" RESET);
+        return NULL;
+    }
+
     return pw->pw_name;
 }
 
+// Fetch player score and completion status
+int db_get_player_state(
+    sqlite3 *db,
+    const char *user,
+    int *score,
+    int *completed
+) {
+    sqlite3_stmt *stmt = db_prepare(
+        db,
+        "SELECT score, completed FROM progress WHERE username=?"
+    );
+
+    if (!stmt) {
+        fprintf(stderr, RED "[ERROR] Failed to prepare player state query.\n" RESET);
+        return -1;
+    }
+
+    if (sqlite3_bind_text(stmt, 1, user, -1, SQLITE_TRANSIENT) != SQLITE_OK) {
+        fprintf(stderr, RED "[ERROR] Failed to bind username.\n" RESET);
+        sqlite3_finalize(stmt);
+        return -1;
+    }
+
+    int rc = db_step(stmt);
+
+    if (rc != SQLITE_ROW) {
+        fprintf(
+            stderr,
+            RED "[ERROR] Player state lookup failed: %s\n" RESET,
+            sqlite3_errmsg(db)
+        );
+
+        sqlite3_finalize(stmt);
+        return -1;
+    }
+
+    *score = sqlite3_column_int(stmt, 0);
+    *completed = sqlite3_column_int(stmt, 1);
+
+    sqlite3_finalize(stmt);
+    return 0;
+}
 
 int main(int argc, char *argv[]) {
 
     if (argc != 2) {
-        fprintf(stderr, "Usage: game_complete <username>\n");
+        fprintf(stderr, RED "[ERROR] Invalid arguments.\n" RESET);
         return 1;
     }
 
-    const char *user = argv[1];
+    const char *user = get_current_user();
 
-    const char *real_user = get_current_user();
-    if (!real_user || strcmp(user, real_user) != 0) {
-        fprintf(stderr, "Unauthorized access\n");
-    return 1;
-}
-    const char *event = "theDaemon";
+    if (!user) {
+        return 1;
+    }
+
+    /* Prevent one player from accessing another player's
+       completion screen. */
+ 
+    if (strcmp(user, argv[1]) != 0) {
+        fprintf(stderr, RED "[ERROR] Permission denied.\n" RESET);
+        return 1;
+    }
+
+    const char *event = "The Daemon";
 
     setvbuf(stdout, NULL, _IONBF, 0);
 
-    printf(CLR_SCREEN);
-
-    /* Trophy */
-    FILE *fp = fopen(TROPHY_FILE, "r");
-    if (!fp) {
-        fprintf(stderr, "ERROR: trophy file (%s): %s\n",
-                TROPHY_FILE, strerror(errno));
-    } else {
-        char line[512];
-        printf("\n");
-        while (fgets(line, sizeof(line), fp)) {
-            printf("   %s%s%s", YELLOW, line, RESET);
-        }
-        fclose(fp);
-        printf("\n");
-    }
-
-    /* Time */
     time_t now = time(NULL);
-    struct tm *tm = localtime(&now);
+    struct tm *local = localtime(&now);
 
-    char date[64] = "unknown";
-    if (tm)
-        strftime(date, sizeof(date), "%d %b %Y, %H:%M", tm);
-
-    /* Score from DB */
-    sqlite3 *db = db_open();
-    if (!db) {
-        fprintf(stderr, "DB error\n");
+    if (!local) {
+        fprintf(stderr, RED "[ERROR] Unable to get system time.\n" RESET);
         return 1;
     }
 
-    int score = db_get_score(db, user);
+    char time_str[64];
+    char date_str[64];
+
+    if (strftime(time_str, sizeof(time_str), "%I:%M:%S %p", local) == 0 ||
+        strftime(date_str, sizeof(date_str), "%d-%m-%Y", local) == 0) {
+        fprintf(stderr, RED "[ERROR] Unable to format date/time.\n" RESET);
+        return 1;
+    }
+
+    sqlite3 *db = db_open();
+
+    if (!db) {
+        fprintf(stderr, RED "[ERROR] Database connection failed.\n" RESET);
+        return 1;
+    }
+
+    int score = 0;
+    int completed = 0;
+
+    if (db_get_player_state(db, user, &score, &completed) != 0) {
+        db_close(db);
+        return 1;
+    }
+
     db_close(db);
 
-    /* Output */
-    printf(BOLD GREEN "CONGRATULATIONS, %s!" RESET "\n\n", user);
+    /* Only completed players should see this screen. */
 
-    printf(WHITE "You Have Completed the Game " RESET
-           BOLD "%s" RESET "\n", event);
+    if (completed != 1) {
+        fprintf(stderr, RED "[ERROR] Game has not been completed.\n" RESET);
+        return 1;
+    }
 
-    printf(WHITE "This required curiosity, patience, and real Linux skills." RESET "\n\n");
+    printf("\033[2J\033[H\n");
 
-    printf(CYAN "Player       : " RESET "%s\n", user);
-    printf(CYAN "Score        : " RESET BOLD "%d" RESET "\n", score);
-    printf(CYAN "Event        : " RESET PURPLE "%s" RESET "\n", event);
-    printf(CYAN "DEVELOPER    : " RESET YELLOW "DEV NATHANI" RESET "\n");
-    printf(CYAN "Time         : " RESET "%s\n\n", date);
+    delay_ms(200);
 
-    printf(WHITE "🏁 Your journey ends here. The system is now locked." RESET "\n\n");
-    printf(GRAY "You may logout safely." RESET "\n\n");
+    printf(CYAN BOLD);
+    typewriter("========================================================\n", 12000);
+    typewriter("              THE DAEMON : CHALLENGE COMPLETE           \n", 18000);
+    typewriter("========================================================\n", 12000);
+    printf(RESET);
 
-    sleep(5);
+    delay_ms(300);
+
+    printf("\n");
+
+    printf(GREEN);
+    typewriter("Congratulations, ", 20000);
+    typewriter(user, 35000);
+    typewriter("!\n", 20000);
+    printf(RESET);
+
+    delay_ms(300);
+
+    printf("\n");
+
+    printf(WHITE);
+    typewriter(
+        "You have navigated every level, uncovered every hidden key,\n"
+        "and mastered the challenges inside The Daemon.\n",
+        18000
+    );
+    printf(RESET);
+
+    delay_ms(400);
+
+    printf("\n\n");
+
+    printf(MAGENTA BOLD);
+    typewriter("========================================================\n", 12000);
+    typewriter("                     FINAL REPORT                       \n", 18000);
+    typewriter("========================================================\n", 12000);
+    printf(RESET);
+
+    delay_ms(300);
+
+    printf("\n");
+
+    printf(CYAN);
+    typewriter("Player       : ", 18000);
+    printf(WHITE);
+    typewriter(user, 35000);
+    printf("\n" RESET);
+
+    printf(CYAN);
+    typewriter("Event        : ", 18000);
+    printf(WHITE);
+    typewriter(event, 30000);
+    printf("\n" RESET);
+
+    printf(CYAN);
+    typewriter("Status       : ", 18000);
+    printf(GREEN "ALL LEVELS COMPLETE\n" RESET);
+
+    printf(CYAN);
+    typewriter("Date         : ", 18000);
+    printf(WHITE);
+    typewriter(date_str, 30000);
+    printf("\n" RESET);
+
+    printf(CYAN);
+    typewriter("Time         : ", 18000);
+    printf(WHITE);
+    typewriter(time_str, 30000);
+    printf("\n" RESET);
+
+    printf(CYAN);
+    typewriter("Final Score  : ", 18000);
+    printf(YELLOW "%d\n" RESET, score);
+
+    delay_ms(500);
+
+    printf("\n");
+
+    printf(GREEN BOLD);
+    typewriter("========================================================\n", 12000);
+    typewriter("                 THANK YOU FOR PLAYING!                 \n", 18000);
+    typewriter("========================================================\n", 12000);
+    printf(RESET);
+
     return 0;
 }

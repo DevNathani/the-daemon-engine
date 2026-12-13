@@ -1,25 +1,27 @@
 #!/bin/bash
 
-# Exit immediately if any command fails (like throwing an exception)
 set -e
 
-echo " Starting import process..."
+echo " Starting The Daemon DB Setup"
 
 # Create database
 sudo ./db-scripts/create-db.sh
-echo " Database game.db created successfully"
+echo "[SUCCESS] Database created"
 
-# Run all imports
-sudo ./db-scripts/import-level-content.sh ./CSVs/demo-levels-content.csv
-echo " Level content imported"
+# Import levels first (parent table)
+echo
+echo "Importing levels..."
+sudo python3 ./db-scripts/import-levels.py ./CSVs/levels.csv
 
-sudo ./db-scripts/import-level-hashes.sh ./CSVs/demo-levels-hash.csv
-echo " Level hashes imported"
+# Import level content (depends on levels)
+echo
+echo "Importing level content..."
+sudo python3 ./db-scripts/import-level-content.py ./CSVs/level-content.csv
 
-sudo ./db-scripts/import-level-names.sh ./CSVs/demo-levels-name.csv
-echo " Level names imported"
+# Import players
+echo
+echo "Importing players..."
+sudo python3 ./db-scripts/import-players.py ./CSVs/players.csv
 
-sudo ./db-scripts/import-players.sh ./CSVs/demo-players.csv
-echo " Players imported"
-
+echo
 echo " All imports completed successfully!"

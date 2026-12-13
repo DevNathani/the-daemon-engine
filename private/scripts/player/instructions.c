@@ -46,7 +46,7 @@ int main() {
     printf(CYAN "--------------------------------------------------\n\n" RESET);
 
     printf(CYAN "Scoring Protocol:\n" RESET);
-    printf("\t- Points per level = (level + 1) * 5\n");
+    printf("\t- Points are awarded per completed level (as configured)\n");
     printf("\t- 0 points if you give up\n\n");
 
     sleep(1);

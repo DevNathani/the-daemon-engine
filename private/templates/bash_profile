@@ -1,0 +1,49 @@
+# THE DAEMON - PLAYER BASH_PROFILE
+
+# ABUSE HARDENING
+__set_limit() {
+    local resource="$1"
+    local value="$2"
+
+    ulimit -S "-${resource}" "$value" 2>/dev/null || true
+    ulimit -H "-${resource}" "$value" 2>/dev/null || true
+}
+
+__set_limit u 25       # Maximum processes
+__set_limit f 20480    # Maximum file size: 10 MiB
+__set_limit v 524288   # Virtual memory: 512 MiB
+__set_limit c 0        # Disable core dumps
+
+unset -f __set_limit
+
+
+# PLAYER IDENTITY
+
+USER="$(id -un 2>/dev/null)"
+
+if [[ -z "$USER" ]]; then
+    printf '%s\n' "[ERROR] Unable to identify player."
+    exit 1
+fi
+
+readonly USER
+export USER
+
+
+# ENVIRONMENT
+export LANG=C
+export LC_ALL=C
+export LC_CTYPE=C
+export TERM=xterm-256color
+
+
+# SESSION TIMEOUT 
+TMOUT=900
+readonly TMOUT
+export TMOUT
+
+
+#  LOAD INTERACTIVE SHELL
+if [[ $- == *i* ]] && [[ -f "$HOME/.bashrc" ]]; then
+    source "$HOME/.bashrc"
+fi

@@ -15,6 +15,7 @@ int db_step(sqlite3_stmt *stmt);
 int db_get_level(sqlite3 *db, const char *user);
 const char* db_get_level_name(sqlite3 *db, int level);
 const char* db_get_level_hash(sqlite3 *db, int level);
+int db_get_level_score(sqlite3 *db, int level);
 
 int db_update_progress(sqlite3 *db, const char *user, int level, int score, int completed);
 int db_set_giveup(sqlite3 *db, const char *user);
